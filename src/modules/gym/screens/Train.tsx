@@ -45,7 +45,7 @@ export function Picker() {
   return (
     <div className="scroll h-full pb-8">
       <div className="px-6 pt-3">
-        <Hint id="gym-today" className="mb-3">Elige un día y pulsa ▶ para empezar. Sin rutina, usa «Entrenamiento libre».</Hint>
+        <Hint id="gym-today" className="mb-3">Pulsa ▶ en un día para empezar.</Hint>
         {routine ? (
           <>
             <Label className="mt-2">{routine.name}</Label>
@@ -245,7 +245,7 @@ export function Workout() {
               )}
             </div>
 
-            <Hint id="workout" className="mt-4">Ajusta peso y reps con − / +. Marca ✓ al terminar cada serie: el descanso empieza solo. «Siguiente» cambia de ejercicio y «Terminar» guarda el entrenamiento.</Hint>
+            <Hint id="workout" className="mt-4">Marca ✓ al acabar cada serie: el descanso empieza solo.</Hint>
 
             {rec && (rec.kind !== 'none' || rec.weight === null) ? (
               <div className="mt-4 flex gap-3 items-start text-[13.5px] leading-snug">

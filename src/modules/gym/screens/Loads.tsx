@@ -19,7 +19,7 @@ export function LoadsPanel() {
   return (
     <div className="scroll h-full pb-8">
       <div className="px-6 pt-4">
-        <Hint id="gym-loads" className="mb-3">Los pesos se registran al entrenar. Aquí ves tu historial por ejercicio.</Hint>
+        <Hint id="gym-loads" className="mb-3">Tu historial de pesos por ejercicio.</Hint>
         <div className="flex items-center gap-2 bg-s2 rounded-xl h-11 px-3">
           <Icon name="search" size={18} className="text-mute" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" className="bg-transparent flex-1" />

@@ -58,7 +58,7 @@ export default function App() {
     return () => document.removeEventListener('touchmove', prevent)
   }, [])
 
-  if (!ready) return <div className="fixed inset-0 bg-[#05080c]" />
+  if (!ready) return <div className="fixed inset-0 bg-bg" />
 
   return (
     <div className="fixed inset-0 overflow-hidden">
@@ -79,7 +79,7 @@ export default function App() {
         <AnimatePresence>
           {top && (
             <motion.div key={stack.length + top.name + ('id' in top ? top.id : '')} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 34, stiffness: 340 }} className="absolute inset-0 z-30 overflow-hidden bg-[#05080c] shadow-[-20px_0_40px_rgba(0,0,0,.45)]">
+              transition={{ type: 'spring', damping: 34, stiffness: 340 }} className="absolute inset-0 z-30 overflow-hidden bg-bg shadow-[-20px_0_40px_rgba(0,0,0,.5)]">
               <Ambient tab={tab} photo={settings.bgPhoto} />
               <div className="relative h-full">{renderScreen(top)}</div>
             </motion.div>
@@ -87,18 +87,18 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      <nav aria-label="Navegación principal" className="shrink-0 z-40 px-3 pt-1 pb-[max(env(safe-area-inset-bottom),8px)] pl-[max(env(safe-area-inset-left),12px)] pr-[max(env(safe-area-inset-right),12px)]">
-        <div className="glass-strong rounded-[30px] flex h-[58px] px-1">
+      <nav aria-label="Navegación principal" className="shrink-0 z-40 glass-strong border-t border-line pb-[max(env(safe-area-inset-bottom),6px)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+        <div className="flex h-[58px]">
           {TABS.map((t) => {
             const on = tab === t.id
             return (
-              <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} aria-current={on ? 'page' : undefined} className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] rounded-full transition-colors ${on ? 'text-white' : 'text-white/45'}`}>
-                {on && <motion.span layoutId="tabpill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-y-1 inset-x-0.5 rounded-full bg-white/15 ring-1 ring-inset ring-white/15" />}
+              <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} aria-current={on ? 'page' : undefined} className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] transition-colors active:scale-95 ${on ? 'text-glow' : 'text-white/50'}`}>
+                {on && <motion.span layoutId="tabbar" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className="absolute top-0 h-[2.5px] w-7 rounded-full bg-glow" />}
                 <span className="relative">
-                  <Icon name={t.icon} size={21} stroke={on ? 2.1 : 1.7} />
+                  <Icon name={t.icon} size={23} stroke={on ? 2.1 : 1.7} />
                   {t.id === 'gym' && active && <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-glow animate-pulse" />}
                 </span>
-                <span className="relative text-[9px] font-semibold tracking-normal leading-none">{t.label}</span>
+                <span className="relative text-[10px] font-semibold leading-none">{t.label}</span>
               </button>
             )
           })}
@@ -111,7 +111,7 @@ export default function App() {
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
-            className="fixed left-1/2 -translate-x-1/2 bottom-[104px] z-[80] bg-white text-black text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl max-w-[88vw] text-center">
+            className="fixed left-1/2 -translate-x-1/2 bottom-[100px] z-[80] bg-white text-black text-[14px] font-semibold px-5 py-3 rounded-full shadow-2xl max-w-[88vw] text-center">
             {toast}
           </motion.div>
         )}

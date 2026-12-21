@@ -1,29 +1,27 @@
 @import "tailwindcss";
-@import "@fontsource/barlow-condensed/latin-700-italic.css";
-@import "@fontsource/barlow-condensed/latin-800-italic.css";
 
 /* Lenguaje visual: fondos atmosféricos con desenfoque de movimiento, cristal esmerilado,
    titulares condensados en cursiva, botones en píldora blanca. */
 @theme {
-  --color-bg: #070b10;
-  --color-s1: rgba(255, 255, 255, 0.075);
-  --color-s2: rgba(255, 255, 255, 0.115);
-  --color-s3: rgba(255, 255, 255, 0.18);
-  --color-line: rgba(255, 255, 255, 0.14);
-  --color-mute: rgba(255, 255, 255, 0.66);
-  --color-dim: rgba(255, 255, 255, 0.42);
+  --color-bg: #07090c;
+  --color-s1: #10151a;
+  --color-s2: #171d24;
+  --color-s3: #212932;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-mute: rgba(255, 255, 255, 0.64);
+  --color-dim: rgba(255, 255, 255, 0.46);
   --color-accent: #ffffff;
-  --color-glow: #9fd0ff;
+  --color-glow: #4cc3ff;
   --color-danger: #ff6b63;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
 }
 
 html, body, #root { height: 100%; }
-html { background: #05080c; color-scheme: dark; }
+html { background: #07090c; color-scheme: dark; }
 body {
   margin: 0;
-  background: #05080c;
+  background: #07090c;
   color: #fff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -46,23 +44,22 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 input[type=number] { -moz-appearance: textfield; }
 ::selection { background: rgba(159, 208, 255, .35); }
 
-/* Titulares: condensados, cursiva, mayúsculas */
-.display { font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.94; }
-.display-b { font-family: var(--font-display); font-style: italic; font-weight: 700; text-transform: uppercase; line-height: 0.96; }
+/* Tipografía: SF Pro, títulos grandes con tracking cerrado (estilo iOS) */
+.display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+.display-b { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+.display-q { font-family: var(--font-display); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; }
 
-/* Cristal esmerilado: toda superficie translúcida difumina lo que hay detrás */
-.bg-s1, .bg-s2 {
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
+/* Superficies: sólidas, sin desenfoque (más limpio y más ligero en iPhone), borde de pelo */
+.bg-s1, .bg-s2 { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.bg-s1 { transition: transform .15s ease, background-color .15s ease; }
+button.bg-s1:active, a.bg-s1:active { transform: scale(0.985); }
 .glass-strong {
-  background: rgba(10, 16, 24, 0.62);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  background: rgba(10, 13, 17, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-.text-shadow-soft { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
-
-/* Citas: cursiva condensada sin mayúsculas */
-.display-q { font-family: var(--font-display); font-style: italic; font-weight: 700; line-height: 1.02; letter-spacing: 0; }
+.text-shadow-soft { text-shadow: none; }
+button, [role=tab] { min-height: 0; }
+:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

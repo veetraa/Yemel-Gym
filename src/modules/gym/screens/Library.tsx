@@ -51,7 +51,7 @@ export function LibraryPanel() {
   return (
     <div className="h-full flex flex-col">
       <div className="px-6 pt-3">
-        <Hint id="gym-library" className="mb-3">Toca un ejercicio para ver cómo se hace, sus músculos y los errores que evitar.</Hint>
+        <Hint id="gym-library" className="mb-3">Toca un ejercicio para ver cómo se hace.</Hint>
         <div className="flex items-center gap-2 bg-s2 rounded-xl h-11 px-3">
           <Icon name="search" size={18} className="text-mute" />
           <input value={q} onChange={(e) => { setQ(e.target.value); setPages(1) }} placeholder="Buscar ejercicio, músculo o equipo" className="bg-transparent flex-1" />

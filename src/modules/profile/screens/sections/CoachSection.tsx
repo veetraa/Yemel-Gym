@@ -4,7 +4,6 @@ import { Button, Label, Row, Toggle } from '../../../../shared/components/ui'
 import { loadStatus } from '../../../../shared/services/fatigueService'
 import { PRINCIPLES, principleFor } from '../../../../shared/services/principlesService'
 import { scheduleNotes, validatePlan } from '../../../../shared/services/planningService'
-import { currentWeight } from '../../../../shared/services/profileService'
 import { deloadStatus, readiness } from '../../../../shared/services/recoveryService'
 import { combatSummary } from '../../../combat/services/combatService'
 import { formatDateShort, formatNumber } from '../../../../shared/lib/utils'
@@ -12,16 +11,16 @@ import { useNav } from '../../../../nav'
 import { useStore } from '../../../../store'
 
 const LOAD_TXT = {
-  unknown: 'Aún no hay suficiente historial (necesito al menos 2 semanas previas con actividad).',
-  low: 'Carga baja respecto a tu media reciente.',
-  ok: 'Carga dentro de tu rango habitual.',
-  elevated: 'Carga elevada respecto a tu media.',
-  high: 'Carga muy alta respecto a tu media: conviene recortar volumen.',
+  unknown: 'Faltan datos (2 semanas).',
+  low: 'Carga baja.',
+  ok: 'Carga normal.',
+  elevated: 'Carga alta.',
+  high: 'Carga muy alta: baja el volumen.',
 } as const
-const READY_TXT = { good: 'Buena', moderate: 'Media', low: 'Baja', unknown: 'Sin registro de hoy/ayer' } as const
+const READY_TXT = { good: 'Buena', moderate: 'Media', low: 'Baja', unknown: 'Sin registro' } as const
 
 export function CoachSection() {
-  const { ctx, profile, sessions, activities, wellness, body, planRoutine, plan, settings, updateSettings, adjustment, deloadAction } = useStore()
+  const { ctx, profile, sessions, activities, wellness, planRoutine, plan, settings, updateSettings, adjustment, deloadAction } = useStore()
   const { go } = useNav()
   const [why, setWhy] = useState(false)
   const r = readiness(wellness)
@@ -29,15 +28,6 @@ export function CoachSection() {
   const dl = deloadStatus(ctx)
   const cs = combatSummary(activities, 30)
   const notes = [...(planRoutine ? scheduleNotes(profile, planRoutine.days, plan) : []), ...validatePlan(plan, profile, planRoutine).filter((i) => i.level !== 'info').map((i) => i.message)]
-  const used: [string, boolean][] = [
-    ['Peso corporal actual', currentWeight(profile, body) !== undefined],
-    ['Nivel de experiencia', !!profile.experience],
-    ['Objetivo principal', !!profile.mainGoal],
-    ['Semana de entrenamiento y combate', plan.slots.length > 0],
-    ['Días disponibles', profile.availableDays.length > 0],
-    ['Duración de sesión', !!profile.sessionMinutes],
-    ['Recuperación de hoy/ayer', r.level !== 'unknown'],
-  ]
   return (
     <>
       <div className="bg-s1 rounded-2xl p-4 space-y-4">
@@ -51,7 +41,7 @@ export function CoachSection() {
       <div className="bg-s1 rounded-2xl p-4">
         <Label>Semana de descarga</Label>
         <p className="text-[14px] mt-2 leading-snug">
-          {dl.state === 'active' ? `Activa hasta el ${formatDateShort(dl.endsAt!)}.` : dl.state === 'suggested' ? `Sugerida: ${dl.reasons.join('. ')}.` : dl.state === 'due-fine' ? `Han pasado ${dl.weeksSince} semanas, pero tu recuperación va bien: es opcional.` : dl.state === 'snoozed' ? 'Pospuesta unos días.' : `Se valorará cada ${dl.every} semanas${dl.weeksSince !== undefined ? ` (llevas ${dl.weeksSince})` : ''}.`}
+          {dl.state === 'active' ? `Activa hasta el ${formatDateShort(dl.endsAt!)}.` : dl.state === 'suggested' ? 'Toca descargar.' : dl.state === 'due-fine' ? `${dl.weeksSince} semanas: opcional.` : dl.state === 'snoozed' ? 'Pospuesta.' : `Cada ${dl.every} semanas.`}
         </p>
         <div className="flex gap-2 mt-3 flex-wrap">
           {dl.state === 'active' ? <Button size="sm" variant="secondary" onClick={() => deloadAction('end')}>Terminar descarga</Button> : <Button size="sm" variant={dl.state === 'suggested' ? 'primary' : 'secondary'} onClick={() => deloadAction('start')}>Iniciar descarga ahora</Button>}
@@ -74,22 +64,13 @@ export function CoachSection() {
 
       {notes.length > 0 && <div><Label>Agenda</Label><ul className="mt-2 space-y-2">{notes.map((n, i) => <li key={i} className="text-[14px] text-mute leading-snug">• {n}</li>)}</ul></div>}
 
-      <Row><div className="flex-1"><div className="font-semibold">Adaptar a mi recuperación</div><div className="text-[12.5px] text-mute">Reduce series y carga cuando tus datos lo aconsejan</div></div><Toggle on={settings.adaptToRecovery} onChange={(v) => updateSettings({ adaptToRecovery: v })} /></Row>
-
-      <div>
-        <Label>Datos que usa el entrenador</Label>
-        <ul className="mt-2 grid grid-cols-1 gap-1.5">{used.map(([t, ok]) => <li key={t} className="flex items-center gap-2.5 text-[14px]"><span className={`w-5 h-5 rounded-full grid place-items-center ${ok ? 'bg-accent text-black' : 'bg-s3 text-dim'}`}>{ok ? <Icon name="check" size={12} stroke={3.4} /> : <span className="text-[10px] font-bold">—</span>}</span><span className={ok ? '' : 'text-mute'}>{t}{ok ? '' : ' · sin indicar'}</span></li>)}</ul>
-      </div>
+      <Row><div className="flex-1"><div className="font-semibold">Adaptar a mi recuperación</div><div className="text-[12.5px] text-mute">Menos series si vas cansado</div></div><Toggle on={settings.adaptToRecovery} onChange={(v) => updateSettings({ adaptToRecovery: v })} /></Row>
 
       <div>
         <div className="flex items-center justify-between"><Label>Combate · 30 días (solo lectura)</Label><button onClick={() => go('combat', 'overview')} className="text-[13px] font-semibold text-glow">Ir a Combat</button></div>
         {cs.sessions ? <p className="text-[13.5px] text-mute mt-2">{cs.sessions} sesiones · {cs.minutes} min · RPE medio {formatNumber(cs.avgRpe ?? 0)} · {cs.sparringSessions} con sparring</p> : <p className="text-[14px] text-mute mt-2">Sin sesiones.</p>}
       </div>
 
-      <div>
-        <Label>Principios del entrenador</Label>
-        <ul className="mt-3 space-y-3">{PRINCIPLES.map((p) => <li key={p.id}><div className="font-semibold text-[14.5px]">{p.title}</div><div className="text-[13px] text-mute leading-snug mt-0.5">{p.text}</div></li>)}</ul>
-      </div>
     </>
   )
 }

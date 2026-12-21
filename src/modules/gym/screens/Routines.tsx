@@ -22,7 +22,7 @@ export function RoutinesPanel() {
 
   return (
     <div className="scroll h-full pb-8">
-      <Hint id="gym-routines" className="mx-6 mt-4">Aquí están tus rutinas. Importa una de ChatGPT o crea la tuya; pulsa una para verla o editarla.</Hint>
+      <Hint id="gym-routines" className="mx-6 mt-4">Importa una rutina o crea la tuya.</Hint>
       <div className="px-6 flex gap-2 pt-4">
         <Button size="md" onClick={() => push({ name: 'gym.import' })} className="flex-1"><Icon name="upload" size={18} /> Importar</Button>
         <Button size="md" variant="secondary" onClick={create} className="flex-1"><Icon name="plus" size={18} /> Crear</Button>

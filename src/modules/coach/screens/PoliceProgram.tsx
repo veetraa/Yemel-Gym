@@ -1,7 +1,7 @@
 /** PROGRAMA A — Policía Nacional 2027: marcas oficiales, lo que falta y fases. */
 import { useState } from 'react'
 import { Icon } from '../../../shared/components/Icon'
-import { Button, Header, Label, Row, Sheet } from '../../../shared/components/ui'
+import { Button, Header, Label, Ring, Row, Sheet } from '../../../shared/components/ui'
 import { Seg, TextInput } from '../../../shared/components/fields'
 import { dateKey, formatDateShort } from '../../../shared/lib/utils'
 import { useNav } from '../../../nav'
@@ -31,21 +31,22 @@ export function PoliceBody() {
   const [confirm, setConfirm] = useState(false)
 
   return (
-    <div className="scroll flex-1 px-6 pb-10">
-      <h2 className="display text-[40px] mt-1">Escala Básica · 2027</h2>
+    <div className="scroll flex-1 px-5 pb-10">
+      <h2 className="display text-[28px] mt-1">Escala Básica · 2027</h2>
       <p className="text-mute text-[13px] mt-2">Marcas oficiales 2025 · <a className="underline underline-offset-4 text-white" href={POLICE_SOURCE.url} target="_blank" rel="noopener">BOE</a>. Revisar cuando salga 2027.</p>
 
       {/* Estado global */}
-      <div className="mt-5 bg-s1 rounded-[28px] p-5">
-        <Label>Nota actual</Label>
-        <div className="flex items-baseline gap-3 mt-2">
-          <div className="num display text-[56px] leading-none">{s.average !== undefined ? s.average.toFixed(1).replace('.', ',') : '—'}</div>
-          <div className="text-mute text-[14px]">/ 10 · necesitas <b className="text-white">5</b></div>
-        </div>
-        <div className={`mt-3 text-[14.5px] font-semibold ${s.passing === false ? 'text-danger' : s.passing ? 'text-glow' : 'text-mute'}`}>
+      <div className="mt-5 bg-s1 rounded-[22px] p-5 flex items-center gap-5">
+        <Ring value={(s.average ?? 0) / 10} size={104} stroke={9}>
+          <div className="text-center"><div className="num display text-[30px] leading-none">{s.average !== undefined ? s.average.toFixed(1).replace('.', ',') : '—'}</div><div className="text-[10.5px] text-dim mt-1">de 10</div></div>
+        </Ring>
+        <div className="min-w-0">
+        <Label>Nota actual · necesitas 5</Label>
+        <div className={`mt-2 text-[16px] font-semibold ${s.passing === false ? 'text-danger' : s.passing ? 'text-glow' : 'text-white'}`}>
           {s.average === undefined ? `Medidas ${s.measured} de 3 pruebas` : s.passing ? 'Hoy aprobarías' : s.eliminatedBy.length ? 'Hoy: eliminado (hay un 0)' : 'Hoy no llegas a 5'}
         </div>
         {s.priority && <div className="text-[13px] text-mute mt-2">Mejora primero: <b className="text-white">{testById(s.priority).name}</b></div>}
+        </div>
       </div>
 
       {/* Pruebas */}
@@ -61,7 +62,7 @@ export function PoliceBody() {
                   <div className="text-[12.5px] text-mute mt-0.5">Objetivo: <b className="text-white">{t.targetMark}</b> · Elimina: {def.eliminates}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className={`num display-b text-[34px] leading-none ${t.eliminated ? 'text-danger' : ''}`}>{t.points ?? '—'}<span className="text-mute text-[16px]">/10</span></div>
+                  <div className={`num display-b text-[34px] leading-none ${t.eliminated ? 'text-danger' : ''}`}>{t.points ?? '–'}<span className="text-mute text-[16px]">/10</span></div>
                 </div>
               </div>
               <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden"><div className={`h-full rounded-full ${t.eliminated ? 'bg-danger' : 'bg-glow'}`} style={{ width: `${Math.max(3, t.pct * 100)}%` }} /></div>
