@@ -11,13 +11,21 @@ import { Button, Label, Ring, Sheet } from '../../../shared/components/ui'
 import { RecoverySection } from '../../../shared/components/RecoverySection'
 import { dateKey, formatDateLong, formatDateShort, formatNumber, formatDuration, greeting, startOfWeek, weekdayIndex, WEEKDAYS_SHORT } from '../../../shared/lib/utils'
 import { loadBetween, sessionMinutes } from '../../../shared/services/fatigueService'
-import { SLOT_SHORT, nextCombat, nextGym, todayPlan } from '../../../shared/services/planningService'
+import { SLOT_SHORT, nextGym, todayPlan } from '../../../shared/services/planningService'
 import { deloadStatus, readiness } from '../../../shared/services/recoveryService'
 import { estimateMinutes } from '../../gym/services/workoutService'
 import { INTENSITY_LABEL, isCombat } from '../../combat/services/combatService'
-import { quoteOfDay, suggestedTheme } from '../../philosophy/services/philosophyService'
+import { quoteOfDay } from '../../philosophy/services/philosophyService'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
+import { useCoach } from '../../coach/store'
+import { daysClean } from '../../coach/services/habitService'
+import { summarize } from '../../coach/services/policeService'
+import { formatMark } from '../../coach/data/police'
+import { consecutiveHardDays } from '../../../shared/services/fatigueService'
+import { recommend } from '../../../shared/services/safetyService'
+import { streakWeeks } from '../../gym/services/workoutService'
+import { WEEKDAYS } from '../../../shared/lib/utils'
 import { SetupGuide } from '../components/SetupGuide'
 import type { SlotType } from '../../../types'
 
@@ -25,29 +33,42 @@ const DAY = 86400000
 const DOT: Record<SlotType, string> = { gym: 'bg-white/90 text-black', combat: 'bg-accent/90 text-black', recovery: 'bg-s3 text-white', rest: 'bg-s2 text-dim' }
 const TODAY_LABEL: Record<SlotType, string> = { gym: 'Gimnasio', combat: 'Combate', recovery: 'Recuperación activa', rest: 'Descanso' }
 
-function Card({ icon, title, children, onClick, cta }: { icon: string; title: string; children: React.ReactNode; onClick: () => void; cta: string }) {
-  return (
-    <button onClick={onClick} className="w-full text-left bg-s1 rounded-[28px] p-5 active:bg-s2 transition">
-      <div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-full bg-s2 grid place-items-center text-glow"><Icon name={icon} size={17} /></span><Label>{title}</Label><span className="ml-auto text-[12px] font-semibold text-glow flex items-center gap-0.5">{cta}<Icon name="chev" size={14} /></span></div>
-      <div className="mt-3.5">{children}</div>
-    </button>
-  )
-}
-
 export function HomeScreen() {
-  const { profile, sessions, activities, wellness, plan, ctx, active, adjustment, deloadAction } = useStore()
+  const { profile, sessions, activities, wellness, plan, ctx, active, adjustment, deloadAction, planRoutine, startWorkout, setGymDays, showToast, weight } = useStore()
+  const coach = useCoach()
   const { go, push } = useNav()
   const [checkin, setCheckin] = useState(false)
   const t = todayPlan(ctx)
   const gym = nextGym(ctx)
-  const combat = nextCombat(ctx)
   const deload = deloadStatus(ctx)
   const r = readiness(wellness)
   const todayLogged = wellness.some((w) => w.id === dateKey())
   const today = weekdayIndex()
   const quote = quoteOfDay(new Date())
   const lastGym = sessions[0]
-  const lastCombat = activities.find(isCombat)
+  const rec = recommend(wellness.find((w) => w.id === dateKey()) ?? r.entry, r.level, consecutiveHardDays(sessions, activities))
+  const stop = rec.level === 'stop'
+  const combatMin = profile.combatMinutes ?? 60
+  const streak = streakWeeks(sessions, profile.weeklyGoal)
+  const ps = summarize(coach.marks, coach.police)
+  const weakest = ps.tests.filter((x) => x.mark && !x.eliminated && x.nextMark).sort((a, b) => (a.points ?? 0) - (b.points ?? 0))[0]
+  const elim = ps.tests.find((x) => x.eliminated)
+  const unmeasured = ps.tests.find((x) => !x.mark)
+  const next = elim ? { title: elim.test === 'pullups' ? '5 dominadas' : 'Salir del 0', sub: `Hoy ${formatMark(elim.test, elim.mark!.value)}: elimina` }
+    : unmeasured ? { title: 'Medir prueba', sub: `Falta: ${unmeasured.test === 'agility' ? 'agilidad' : unmeasured.test === 'run1000' ? '1.000 m' : 'dominadas'}` }
+    : weakest ? { title: weakest.nextMark!, sub: `Siguiente punto en ${weakest.test === 'agility' ? 'agilidad' : weakest.test === 'run1000' ? '1.000 m' : 'dominadas'}` } : undefined
+  // Sesión de gimnasio planificada en un día ya pasado de esta semana y sin registrar
+  const pending = (() => {
+    const monday = startOfWeek()
+    for (const sl of plan.slots) {
+      if (sl.type !== 'gym' || !sl.routineDayId || sl.day >= today) continue
+      const dayStart = monday + sl.day * DAY
+      if (sessions.some((x) => x.endedAt >= dayStart && x.endedAt < dayStart + DAY) || sessions.some((x) => x.endedAt >= dayStart)) continue
+      const free = plan.slots.find((x) => x.day > today && (x.type === 'rest' || x.type === 'recovery') && !(profile.restDays ?? []).includes(x.day))
+      return { label: sl.label, dayId: sl.routineDayId, suggest: free?.day }
+    }
+    return undefined
+  })()
 
   const week = useMemo(() => {
     const start = startOfWeek()
@@ -76,35 +97,58 @@ export function HomeScreen() {
 
       <div className="px-6 mt-7 space-y-3">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <Card icon="gym" title="Gym" cta={active ? 'Continuar' : 'Entrenar'} onClick={() => go('gym', 'today')}>
-            {active ? <><div className="display-b text-[28px]">{active.dayName}</div><div className="text-[13.5px] text-glow mt-1 font-semibold">En curso</div></>
-              : gym ? <><div className="text-[12.5px] text-mute font-semibold">{gym.label === 'Hoy' ? 'Hoy' : `Próximo · ${gym.label}`}</div>
-                <div className="display-b text-[28px] mt-0.5">{gym.day.name}</div>
-                <div className="text-[13.5px] text-mute mt-1">{gym.day.exercises.length} ejercicios · ~{estimateMinutes(gym.day)} min</div></>
-              : <div className="text-[15px] text-mute">Sin días asignados.</div>}
+          <div className="bg-s1 rounded-[28px] p-5">
+            <Label>Entrenamiento de hoy</Label>
+            {active ? (
+              <><div className="display-b text-[32px] mt-2">{active.dayName}</div><div className="text-[13.5px] text-glow mt-1 font-semibold">Sesión en curso</div>
+                <Button className="w-full mt-4" onClick={() => go('gym', 'today')}>CONTINUAR</Button></>
+            ) : stop ? (
+              <><div className="display-b text-[30px] mt-2">Hoy, sin entrenar</div><p className="text-[14px] text-mute mt-2 leading-snug">{rec.text}</p></>
+            ) : t.slot?.type === 'combat' && !gym?.label.startsWith('Hoy') ? (
+              <><div className="display-b text-[32px] mt-2">{t.slot.label}</div>
+                <div className="text-[13.5px] text-mute mt-1">~{combatMin} min{t.slot.intensity ? ` · intensidad ${INTENSITY_LABEL[t.slot.intensity].toLowerCase()}` : ''}</div>
+                <Button variant="secondary" className="w-full mt-4" onClick={() => go('combat', 'overview')}>Ver combate</Button></>
+            ) : gym ? (
+              <><div className="text-[12.5px] text-mute font-semibold mt-2">{gym.label === 'Hoy' ? 'Hoy' : `Próximo · ${gym.label}`}</div>
+                <div className="display-b text-[32px] mt-0.5">{gym.day.name}</div>
+                <div className="text-[13.5px] text-mute mt-1">{gym.day.exercises.length} ejercicios · ~{estimateMinutes(gym.day)} min</div>
+                <div className="text-[13px] text-[#d8d8dc] mt-2.5 leading-snug"><b className="text-white">Objetivo:</b> {t.slot?.focus ?? 'Completar la sesión con técnica limpia y repeticiones en reserva.'}</div>
+                <Button className="w-full mt-4" onClick={() => { startWorkout(planRoutine, gym.day); go('gym', 'today') }}>INICIAR ENTRENAMIENTO</Button></>
+            ) : <div className="text-[15px] text-mute mt-2">Sin días asignados. Revisa Training → Semana.</div>}
             {lastGym && <div className="text-[12px] text-dim mt-3">Último: {lastGym.dayName} · {ago(lastGym.endedAt)}</div>}
-          </Card>
+          </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <Card icon="glove" title="Combat" cta="Ir a Combat" onClick={() => go('combat', 'overview')}>
-            {combat ? <><div className="text-[12.5px] text-mute font-semibold">{combat.label === 'Hoy' ? 'Hoy' : `Próxima · ${combat.label}`}</div>
-              <div className="display-b text-[28px] mt-0.5">{combat.slot.label}</div>
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {combat.slot.intensity && <span className="text-[11.5px] font-semibold bg-s2 rounded-full px-2.5 py-1">Intensidad {INTENSITY_LABEL[combat.slot.intensity].toLowerCase()}</span>}
-                {combat.slot.combat?.sparring && <span className="text-[11.5px] font-semibold text-glow border border-glow/50 rounded-full px-2.5 py-1">Sparring</span>}
-              </div></>
-              : <div className="text-[15px] text-mute">Sin sesiones planificadas.</div>}
-            {lastCombat && <div className="text-[12px] text-dim mt-3">Última: {lastCombat.sport} · {ago(lastCombat.ts)} · RPE {lastCombat.rpe}</div>}
-          </Card>
-        </motion.div>
+        {pending && (
+          <div className="bg-s1 rounded-2xl p-4">
+            <div className="font-semibold text-[15px]">Sesión pendiente: {pending.label}</div>
+            <p className="text-[13.5px] text-mute mt-1 leading-snug">Se pasó sin registrar. {pending.suggest !== undefined ? `Puedes recolocarla el ${WEEKDAYS[pending.suggest].toLowerCase()}, sin doblar sesiones.` : 'No la dobles: sigue con la siguiente.'}</p>
+            {pending.suggest !== undefined && pending.dayId && <Button size="sm" variant="secondary" className="mt-3" onClick={() => { const r = setGymDays(pending.dayId!, [pending.suggest!]); showToast(r.ok ? 'Sesión recolocada' : r.issues[0]?.message ?? 'No se pudo mover') }}>Recolocar el {WEEKDAYS[pending.suggest].toLowerCase()}</Button>}
+          </div>
+        )}
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card icon="column" title="Filosofía" cta="Ir a Filosofía" onClick={() => go('philosophy', 'today')}>
-            <div className="text-[17px] font-semibold leading-snug tracking-tight">«{quote.text}»</div>
-            <div className="text-[12.5px] text-mute mt-2">{quote.author} · {suggestedTheme(r.level) === 'calma' ? 'hoy, calma' : 'frase del día'}</div>
-          </Card>
-        </motion.div>
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => go('recovery', 'today')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+            <Label className="!text-[10px]">Recuperación</Label>
+            <div className="display-b text-[26px] mt-3">{rec.level === 'unknown' ? 'Sin registro' : rec.title}</div>
+            <div className="text-[12px] text-mute mt-1">{r.level === 'unknown' ? 'Registra sueño y energía' : `Nivel ${r.level === 'good' ? 'bueno' : r.level === 'moderate' ? 'medio' : 'bajo'}`}</div>
+          </button>
+          <button onClick={() => go('progress', 'police')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+            <Label className="!text-[10px]">Próximo objetivo</Label>
+            <div className="display-b text-[26px] mt-3 leading-[1]">{next ? next.title : 'Mide tus pruebas'}</div>
+            <div className="text-[12px] text-mute mt-1">{next ? next.sub : 'Policía Nacional 2027'}</div>
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <MiniStat label="Racha (sem.)" value={String(streak)} />
+          <MiniStat label="Peso" value={weight !== undefined ? `${formatNumber(weight)}` : '—'} />
+          <MiniStat label="Sin alcohol" value={coach.sobriety.alcohol ? `${daysClean(coach.sobriety.alcohol)} d` : '—'} />
+        </div>
+        <button onClick={() => go('philosophy', 'today')} className="w-full text-left bg-s1 rounded-[28px] p-5 active:bg-s2">
+          <div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-full bg-s2 grid place-items-center text-glow"><Icon name="column" size={17} /></span><Label>Estoicismo</Label><span className="ml-auto text-[12px] font-semibold text-glow flex items-center gap-0.5">Abrir<Icon name="chev" size={14} /></span></div>
+          <div className="text-[17px] font-semibold leading-snug tracking-tight mt-3.5">«{quote.text}»</div>
+          <div className="text-[12.5px] text-mute mt-2">{quote.author}</div>
+        </button>
       </div>
 
       {/* Recuperación: indicadores globales compartidos */}
@@ -137,7 +181,7 @@ export function HomeScreen() {
 
       {/* Progreso: resumen */}
       <section className="px-6 mt-11">
-        <div className="flex items-end justify-between"><Label>Esta semana</Label><button onClick={() => push({ name: 'profile.progress' })} className="text-[12px] font-semibold text-glow">Ver progreso</button></div>
+        <div className="flex items-end justify-between"><Label>Esta semana</Label><button onClick={() => go('progress')} className="text-[12px] font-semibold text-glow">Ver progreso</button></div>
         <div className="mt-4 flex items-center gap-5">
           <Ring value={week.completed / Math.max(1, planned)} size={84} stroke={7}><div className="num text-2xl font-bold leading-none">{week.completed}<span className="text-mute text-base">/{planned}</span></div></Ring>
           <div className="flex-1 flex justify-between">

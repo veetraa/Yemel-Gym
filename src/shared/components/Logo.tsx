@@ -1,4 +1,4 @@
-/** Marca de Forma: tres estelas de velocidad + nombre en cursiva condensada. */
+/** Marca de YEMEL GYM: tres estelas de velocidad + nombre en cursiva condensada. */
 export function Mark({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 44 24" fill="currentColor" className={className} aria-hidden>
@@ -11,9 +11,9 @@ export function Mark({ className = '' }: { className?: string }) {
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <div className="flex items-center gap-2 text-white" aria-label="Forma">
+    <div className="flex items-center gap-2 text-white" aria-label="Yemel Gym">
       <Mark className="w-[38px] h-[21px]" />
-      <span className="display" style={{ fontSize: size * 1.25, letterSpacing: '0.02em' }}>Forma</span>
+      <span className="display" style={{ fontSize: size * 1.25, letterSpacing: '0.02em' }}>Yemel Gym</span>
     </div>
   )
 }

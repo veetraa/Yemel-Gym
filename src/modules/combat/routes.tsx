@@ -11,12 +11,12 @@ import { CombatOverview } from './screens/Overview'
 
 const SUBS = [{ key: 'overview', label: 'Resumen' }, ...COMBAT_SECTIONS.map((s) => ({ key: s, label: SPORT_SHORT[s] }))]
 
-export function CombatRoot() {
+export function CombatRoot({ embedded = false }: { embedded?: boolean }) {
   const { sub, setSub } = useNav()
   const key = sub.combat ?? 'overview'
   return (
     <div className="h-full flex flex-col">
-      <Header title="Combat" large />
+      {!embedded && <Header title="Combat" large />}
       <SubTabs id="combat" items={SUBS} value={key} onChange={(k) => setSub('combat', k)} />
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">

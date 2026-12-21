@@ -7,6 +7,7 @@ import { StoreProvider } from './store'
 import { NavProvider } from './nav'
 import { CombatMediaProvider } from './modules/combat/store'
 import { PhilosophyProvider } from './modules/philosophy/store'
+import { CoachProvider } from './modules/coach/store'
 
 registerSW({ immediate: true })
 
@@ -15,9 +16,11 @@ createRoot(document.getElementById('root')!).render(
     <StoreProvider>
       <CombatMediaProvider>
         <PhilosophyProvider>
-          <NavProvider>
-            <App />
-          </NavProvider>
+          <CoachProvider>
+            <NavProvider>
+              <App />
+            </NavProvider>
+          </CoachProvider>
         </PhilosophyProvider>
       </CombatMediaProvider>
     </StoreProvider>

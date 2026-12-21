@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 
-export type Tab = 'home' | 'gym' | 'combat' | 'philosophy' | 'profile'
+/** 'gym' es la pestaña Training (gimnasio, programas y combate); 'philosophy' es Estoicismo. */
+export type Tab = 'home' | 'gym' | 'progress' | 'recovery' | 'philosophy' | 'profile'
+/** `go('combat', …)` se conserva como atajo: abre Training → Combate. */
+export type GoTarget = Tab | 'combat'
 
 /** Rutas con prefijo de módulo: cada módulo solo renderiza las suyas (ver App.tsx). */
 export type Screen =
@@ -25,17 +28,19 @@ export type Screen =
   | { name: 'shared.week' }
   | { name: 'shared.mobility' }
   | { name: 'profile.hybridImport' }
-  | { name: 'profile.progress' }
+  // COACH
+  | { name: 'coach.police' }
+  | { name: 'coach.hybrid' }
 
 interface Nav {
   tab: Tab
   stack: Screen[]
   /** Subsección seleccionada dentro de cada pestaña (cada pestaña tiene su propia navegación interna) */
-  sub: Partial<Record<Tab, string>>
+  sub: Partial<Record<Tab | 'combat', string>>
   setTab: (t: Tab) => void
-  setSub: (t: Tab, key: string) => void
+  setSub: (t: Tab | 'combat', key: string) => void
   /** Cambia de pestaña (y subsección) desde otra: solo navegación, sin ejecutar funciones del destino */
-  go: (t: Tab, sub?: string) => void
+  go: (t: GoTarget, sub?: string) => void
   push: (s: Screen) => void
   pop: () => void
   replace: (s: Screen) => void
@@ -48,10 +53,15 @@ export const useNav = () => useContext(Ctx)
 export function NavProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<Tab>('home')
   const [stack, setStack] = useState<Screen[]>([])
-  const [sub, setSubState] = useState<Partial<Record<Tab, string>>>({})
+  const [sub, setSubState] = useState<Partial<Record<Tab | 'combat', string>>>({})
   const setTab = useCallback((t: Tab) => { setStack([]); setTabState(t) }, [])
-  const setSub = useCallback((t: Tab, key: string) => setSubState((cur) => ({ ...cur, [t]: key })), [])
-  const go = useCallback((t: Tab, s?: string) => { setStack([]); setTabState(t); if (s) setSubState((cur) => ({ ...cur, [t]: s })) }, [])
+  const setSub = useCallback((t: Tab | 'combat', key: string) => setSubState((cur) => ({ ...cur, [t]: key })), [])
+  const go = useCallback((t: GoTarget, s?: string) => {
+    setStack([])
+    if (t === 'combat') { setTabState('gym'); setSubState((cur) => ({ ...cur, gym: 'combat', combat: s ?? cur.combat })); return }
+    setTabState(t)
+    if (s) setSubState((cur) => ({ ...cur, [t]: s }))
+  }, [])
   const push = useCallback((s: Screen) => setStack((cur) => [...cur, s]), [])
   const pop = useCallback(() => setStack((cur) => cur.slice(0, -1)), [])
   const replace = useCallback((s: Screen) => setStack((cur) => [...cur.slice(0, -1), s]), [])

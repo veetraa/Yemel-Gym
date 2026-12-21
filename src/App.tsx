@@ -6,9 +6,13 @@ import { Welcome } from './shared/screens/Welcome'
 import { useNav, type Screen, type Tab } from './nav'
 import { useStore } from './store'
 import { HomeScreen } from './modules/home/screens/Home'
-import { GymRoot, renderGymScreen } from './modules/gym/routes'
-import { CombatRoot, renderCombatScreen } from './modules/combat/routes'
+import { renderGymScreen } from './modules/gym/routes'
+import { TrainingRoot } from './modules/training/routes'
+import { renderCombatScreen } from './modules/combat/routes'
 import { PhilosophyRoot, renderPhilosophyScreen } from './modules/philosophy/routes'
+import { RecoveryScreen } from './modules/recovery/screens/Recovery'
+import { PoliceProgram } from './modules/coach/screens/PoliceProgram'
+import { HybridProgram } from './modules/coach/screens/HybridProgram'
 import { ProgressScreen } from './modules/progress/screens/Progress'
 import { ProfileScreen } from './modules/profile/screens/Profile'
 import { ImportScreen } from './shared/screens/ImportScreen'
@@ -17,9 +21,10 @@ import { MobilityScreen } from './shared/screens/Mobility'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Inicio', icon: 'home' },
-  { id: 'gym', label: 'Gym', icon: 'gym' },
-  { id: 'combat', label: 'Combat', icon: 'glove' },
-  { id: 'philosophy', label: 'Filosofía', icon: 'column' },
+  { id: 'gym', label: 'Training', icon: 'gym' },
+  { id: 'progress', label: 'Progreso', icon: 'chart' },
+  { id: 'recovery', label: 'Recovery', icon: 'heart' },
+  { id: 'philosophy', label: 'Estoicismo', icon: 'column' },
   { id: 'profile', label: 'Perfil', icon: 'user' },
 ]
 
@@ -31,7 +36,8 @@ function renderScreen(s: Screen) {
   switch (s.name) {
     case 'shared.week': return <WeekOverview />
     case 'shared.mobility': return <MobilityScreen />
-    case 'profile.progress': return <ProgressScreen />
+    case 'coach.police': return <PoliceProgram />
+    case 'coach.hybrid': return <HybridProgram />
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />
   }
   return null
@@ -62,8 +68,9 @@ export default function App() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} className="absolute inset-0">
             {tab === 'home' && <HomeScreen />}
-            {tab === 'gym' && <GymRoot />}
-            {tab === 'combat' && <CombatRoot />}
+            {tab === 'gym' && <TrainingRoot />}
+            {tab === 'progress' && <ProgressScreen />}
+            {tab === 'recovery' && <RecoveryScreen />}
             {tab === 'philosophy' && <PhilosophyRoot />}
             {tab === 'profile' && <ProfileScreen />}
           </motion.div>
@@ -91,7 +98,7 @@ export default function App() {
                   <Icon name={t.icon} size={21} stroke={on ? 2.1 : 1.7} />
                   {t.id === 'gym' && active && <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-glow animate-pulse" />}
                 </span>
-                <span className="relative text-[9.5px] font-semibold tracking-wide leading-none">{t.label}</span>
+                <span className="relative text-[9px] font-semibold tracking-normal leading-none">{t.label}</span>
               </button>
             )
           })}

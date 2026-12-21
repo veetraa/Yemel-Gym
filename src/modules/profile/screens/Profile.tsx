@@ -50,7 +50,7 @@ export function ProfileScreen() {
 
   return (
     <div className="scroll h-full pb-12">
-      <Header title="Expediente" large />
+      <Header title="Perfil" large />
       <div className="px-6">
         {/* Cabecera del atleta */}
         <div className="flex items-center gap-5">
@@ -78,8 +78,7 @@ export function ProfileScreen() {
         </div>
         {p.sports.length > 0 && <div className="flex flex-wrap gap-2 mt-5">{p.sports.map((s) => <span key={s} className="text-[12px] font-semibold text-mute bg-s2 rounded-full px-3 py-1">{s}</span>)}</div>}
 
-        <Hint id="profile" className="mt-6">Edita tus datos en las secciones de abajo. Tu progreso está en el botón «Progreso».</Hint>
-        <Button variant="secondary" size="md" className="w-full mt-3" onClick={() => push({ name: 'profile.progress' })}><Icon name="chart" size={18} /> Progreso</Button>
+        <Hint id="profile" className="mt-6">Edita tus datos en las secciones de abajo. Tu progreso está en la pestaña Progreso.</Hint>
 
         {/* Secciones */}
         <div className="mt-5 border-t border-line/70">
@@ -87,6 +86,11 @@ export function ProfileScreen() {
             summary={[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg`].filter(Boolean).join(' · ')}><PersonalSection /></Accordion>
           <Accordion icon="bolt" title="Perfil deportivo" open={open === 'sport'} onToggle={() => toggle('sport')}
             summary={[p.mainGoal, p.sports.join(' + '), p.availableDays.length ? p.availableDays.map((d) => WEEKDAYS_SHORT[d]).join('') : null].filter(Boolean).join(' · ') || 'Objetivo, deportes, disponibilidad'}><SportSection /></Accordion>
+          <Accordion icon="flame" title="Programas" open={open === 'programs'} onToggle={() => toggle('programs')} summary="Policía Nacional 2027 · Hybrid Athlete / MMA">
+            <Row onClick={() => push({ name: 'coach.police' })}><span className="flex-1 font-semibold">Policía Nacional 2027</span><Icon name="chev" size={16} className="text-dim" /></Row>
+            <Row onClick={() => push({ name: 'coach.hybrid' })}><span className="flex-1 font-semibold">Hybrid Athlete / MMA</span><Icon name="chev" size={16} className="text-dim" /></Row>
+            <p className="text-[12.5px] text-mute leading-snug">Son independientes: ninguno borra los datos del otro.</p>
+          </Accordion>
           <Accordion icon="trophy" title="Objetivos físicos" open={open === 'goals'} onToggle={() => toggle('goals')}
             summary={goalCount ? `${goalCount} objetivo${goalCount > 1 ? 's' : ''}${goalsDone ? ` · ${goalsDone} cumplido${goalsDone > 1 ? 's' : ''}` : ''} · ${[...new Set(p.goals.map((g) => GOAL_KIND_LABEL[g.kind]))].join(', ')}` : 'Músculo, fuerza, resistencia, peso…'}><GoalsSection /></Accordion>
           <Accordion icon="chart" title="Historial corporal" open={open === 'body'} onToggle={() => toggle('body')}
@@ -131,7 +135,7 @@ export function ProfileScreen() {
             </div>
           </Accordion>
         </div>
-        <button onClick={() => setCredits(true)} className="block mx-auto text-center text-[12px] text-dim mt-8 active:text-white">Forma · Créditos y licencias</button>
+        <button onClick={() => setCredits(true)} className="block mx-auto text-center text-[12px] text-dim mt-8 active:text-white">YEMEL GYM · Créditos y licencias</button>
       </div>
 
       <Sheet open={pending !== null} onClose={() => setPending(null)} title="Importar copia de seguridad">

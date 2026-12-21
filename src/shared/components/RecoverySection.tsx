@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { MultiChips, NumInput, Rating, SubLabel, TextInput } from './fields'
 import { Button, Label } from './ui'
 import { MUSCLES } from '../lib/muscles'
+import { ALARM_SYMPTOMS } from '../services/safetyService'
 import { readiness } from '../services/recoveryService'
 import { dateKey } from '../lib/utils'
 import { useStore } from '../../store'
@@ -16,7 +17,7 @@ export function RecoverySection() {
   const [w, setW] = useState<Wellness>(saved ?? { id: today })
   useEffect(() => { setW(saved ?? { id: today }) }, [saved, today])
   const set = (p: Partial<Wellness>) => setW((cur) => ({ ...cur, ...p }))
-  const any = ['sleepHours', 'sleepQuality', 'energy', 'fatigue', 'soreness', 'recovery'].some((k) => w[k as keyof Wellness] !== undefined)
+  const any = ['sleepHours', 'sleepQuality', 'energy', 'fatigue', 'soreness', 'recovery', 'stress', 'symptoms'].some((k) => w[k as keyof Wellness] !== undefined)
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i))
@@ -32,7 +33,11 @@ export function RecoverySection() {
       <Rating label="Fatiga muscular" value={w.fatigue} onChange={(v) => set({ fatigue: v })} low="nada" high="mucha" />
       <Rating label="Dolor muscular" value={w.soreness} onChange={(v) => set({ soreness: v })} low="nada" high="mucho" />
       {(w.soreness ?? 0) >= 2 && <div><SubLabel>¿Dónde? (opcional)</SubLabel><MultiChips options={[...MUSCLES]} value={w.soreAreas ?? []} onChange={(v) => set({ soreAreas: v })} /></div>}
+      <Rating label="Estrés" value={w.stress} onChange={(v) => set({ stress: v })} low="tranquilo" high="muy alto" />
       <Rating label="Recuperación percibida" value={w.recovery} onChange={(v) => set({ recovery: v })} low="agotado" high="recuperado" />
+      <div><SubLabel>¿Alguna señal de alarma hoy? (opcional)</SubLabel>
+        <MultiChips options={ALARM_SYMPTOMS.map((x) => x.label)} value={(w.symptoms ?? []).map((id) => ALARM_SYMPTOMS.find((x) => x.id === id)?.label ?? id)}
+          onChange={(v) => set({ symptoms: v.map((l) => ALARM_SYMPTOMS.find((x) => x.label === l)?.id ?? l) })} /></div>
       <TextInput label="Nota (opcional)" value={w.note ?? ''} onChange={(v) => set({ note: v || undefined })} placeholder="Estrés, viaje, molestia…" />
       <div className="flex gap-2">
         <Button className="flex-1" disabled={!any} onClick={() => {
