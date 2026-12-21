@@ -36,13 +36,13 @@ export function recommend(w: Wellness | undefined, readinessLevel: 'unknown' | '
   const sym = w?.symptoms ?? []
   const med = sym.filter((s) => MEDICAL.has(s))
   if (med.length) {
-    return { level: 'stop', title: 'Hoy no entrenes', text: 'Has marcado una señal de alarma. No es un diagnóstico, pero no se entrena con ella: consulta con tu médico. Si es dolor de pecho, desmayo o falta de aire intensa, llama al 112.', reasons: med.map((s) => LABEL[s]), volume: 0, medical: true }
+    return { level: 'stop', title: 'Hoy no entrenes', text: 'Marcaste una señal de alarma. No entrenes y consulta a tu médico. Si es grave, llama al 112.', reasons: med.map((s) => LABEL[s]), volume: 0, medical: true }
   }
   if (sym.includes('injury')) {
-    return { level: 'recover', title: 'Evita la zona dolorida', text: 'Entrena solo lo que no duela y no fuerces la articulación. Si persiste más de unos días, consúltalo.', reasons: [LABEL.injury], volume: 0.5, medical: false }
+    return { level: 'recover', title: 'Evita la zona dolorida', text: 'Entrena solo lo que no duela. Si sigue unos días, consúltalo.', reasons: [LABEL.injury], volume: 0.5, medical: false }
   }
   if (!w || readinessLevel === 'unknown') {
-    return { level: 'unknown', title: 'Sin registro de hoy', text: 'Registra sueño y energía (30 segundos) para ajustar la sesión. Sin datos, sigue el plan sin añadir nada.', reasons: [], volume: 1, medical: false }
+    return { level: 'unknown', title: 'Sin registro de hoy', text: 'Registra tu sueño y energía (30 segundos). Sin datos, sigue el plan.', reasons: [], volume: 1, medical: false }
   }
   const reasons: string[] = []
   if ((w.sleepHours ?? 8) < 5.5) reasons.push(`Dormiste ${String(w.sleepHours).replace('.', ',')} h`)
@@ -51,10 +51,10 @@ export function recommend(w: Wellness | undefined, readinessLevel: 'unknown' | '
   if ((w.stress ?? 1) >= 4) reasons.push('Estrés alto')
   if (consecutiveHard >= 3) reasons.push(`${consecutiveHard} días duros seguidos`)
   if (readinessLevel === 'low' || reasons.length >= 3) {
-    return { level: 'recover', title: 'Día de recuperación', text: 'La fatiga acumulada no es una señal de progreso. Haz movilidad, caminar o descansa; el estímulo útil llega cuando recuperas. No compenses con cafeína ni estimulantes.', reasons, volume: 0.4, medical: false }
+    return { level: 'recover', title: 'Día de recuperación', text: 'Camina, haz movilidad o descansa. No compenses con cafeína ni estimulantes.', reasons, volume: 0.4, medical: false }
   }
   if (readinessLevel === 'moderate' || reasons.length) {
-    return { level: 'moderate', title: 'Sesión moderada', text: 'Entrena con el plan pero con 3-4 repeticiones en reserva y quita una serie por ejercicio. Sin fallo muscular.', reasons, volume: 0.75, medical: false }
+    return { level: 'moderate', title: 'Sesión moderada', text: 'Quita una serie por ejercicio y no llegues al fallo.', reasons, volume: 0.75, medical: false }
   }
-  return { level: 'normal', title: 'Puedes entrenar según plan', text: 'Buena recuperación. Aun así: deja 2-3 repeticiones en reserva y no busques el fallo.', reasons, volume: 1, medical: false }
+  return { level: 'normal', title: 'Puedes entrenar según plan', text: 'Buena recuperación. Sin fallo: deja 2-3 repeticiones en reserva.', reasons, volume: 1, medical: false }
 }

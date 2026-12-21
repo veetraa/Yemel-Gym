@@ -112,7 +112,7 @@ export function HomeScreen() {
               <><div className="text-[12.5px] text-mute font-semibold mt-2">{gym.label === 'Hoy' ? 'Hoy' : `Próximo · ${gym.label}`}</div>
                 <div className="display-b text-[32px] mt-0.5">{gym.day.name}</div>
                 <div className="text-[13.5px] text-mute mt-1">{gym.day.exercises.length} ejercicios · ~{estimateMinutes(gym.day)} min</div>
-                <div className="text-[13px] text-[#d8d8dc] mt-2.5 leading-snug"><b className="text-white">Objetivo:</b> {t.slot?.focus ?? 'Completar la sesión con técnica limpia y repeticiones en reserva.'}</div>
+                <div className="text-[13px] text-[#d8d8dc] mt-2.5 leading-snug"><b className="text-white">Objetivo:</b> {t.slot?.focus ?? 'Buena técnica, sin fallo.'}</div>
                 <Button className="w-full mt-4" onClick={() => { startWorkout(planRoutine, gym.day); go('gym', 'today') }}>INICIAR ENTRENAMIENTO</Button></>
             ) : <div className="text-[15px] text-mute mt-2">Sin días asignados. Revisa Training → Semana.</div>}
             {lastGym && <div className="text-[12px] text-dim mt-3">Último: {lastGym.dayName} · {ago(lastGym.endedAt)}</div>}
@@ -122,7 +122,7 @@ export function HomeScreen() {
         {pending && (
           <div className="bg-s1 rounded-2xl p-4">
             <div className="font-semibold text-[15px]">Sesión pendiente: {pending.label}</div>
-            <p className="text-[13.5px] text-mute mt-1 leading-snug">Se pasó sin registrar. {pending.suggest !== undefined ? `Puedes recolocarla el ${WEEKDAYS[pending.suggest].toLowerCase()}, sin doblar sesiones.` : 'No la dobles: sigue con la siguiente.'}</p>
+            <p className="text-[13.5px] text-mute mt-1 leading-snug">{pending.suggest !== undefined ? `Muévela al ${WEEKDAYS[pending.suggest].toLowerCase()}. Sin dobles.` : 'No la dobles. Sigue con la siguiente.'}</p>
             {pending.suggest !== undefined && pending.dayId && <Button size="sm" variant="secondary" className="mt-3" onClick={() => { const r = setGymDays(pending.dayId!, [pending.suggest!]); showToast(r.ok ? 'Sesión recolocada' : r.issues[0]?.message ?? 'No se pudo mover') }}>Recolocar el {WEEKDAYS[pending.suggest].toLowerCase()}</Button>}
           </div>
         )}

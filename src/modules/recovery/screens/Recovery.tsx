@@ -1,13 +1,12 @@
 /** RECOVERY — registro diario, recomendación de intensidad, hábitos y salud. */
 import { useState } from 'react'
-import { Icon } from '../../../shared/components/Icon'
 import { RecoverySection } from '../../../shared/components/RecoverySection'
 import { SubTabs } from '../../../shared/components/SubTabs'
 import { Button, Header, Label, Sheet } from '../../../shared/components/ui'
 import { dateKey, formatNumber } from '../../../shared/lib/utils'
 import { consecutiveHardDays } from '../../../shared/services/fatigueService'
 import { deloadStatus, readiness } from '../../../shared/services/recoveryService'
-import { ALARM_SYMPTOMS, recommend } from '../../../shared/services/safetyService'
+import { recommend } from '../../../shared/services/safetyService'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import { SUBSTANCE_LABEL, bestStreak, daysClean, sobrietyMessage, waterOf } from '../../coach/services/habitService'
@@ -43,9 +42,9 @@ export function RecommendationCard() {
     <div className={`rounded-[28px] p-5 ring-1 ring-inset ${TONE[rec.level]}`}>
       <Label>Intensidad recomendada hoy</Label>
       <div className="display-b text-[30px] mt-2">{rec.title}</div>
-      <p className="text-[14px] text-[#e4e4e8] leading-snug mt-2">{rec.text}</p>
+      <p className="text-[15px] text-[#e4e4e8] leading-snug mt-2">{rec.text}</p>
       {rec.reasons.length > 0 && <ul className="mt-2 text-[13px] text-mute space-y-0.5">{rec.reasons.map((x) => <li key={x}>· {x}</li>)}</ul>}
-      {rec.level !== 'stop' && rec.level !== 'unknown' && <div className="text-[12.5px] text-mute mt-3">Volumen sugerido: {Math.round(rec.volume * 100)} % del plan.</div>}
+      {rec.level !== 'stop' && rec.level !== 'unknown' && <div className="text-[12.5px] text-mute mt-3">Haz el {Math.round(rec.volume * 100)} % del plan.</div>}
       {dl.state === 'suggested' && <Button size="sm" variant="secondary" className="mt-3" onClick={() => deloadAction('start')}>Iniciar semana de descarga</Button>}
     </div>
   )
@@ -87,7 +86,6 @@ function HabitsPanel() {
         <div className="bg-s1 rounded-2xl px-4 py-3"><div className="num text-[26px] font-bold leading-none">{avgSleep !== undefined ? formatNumber(avgSleep) : '—'}<span className="text-mute text-sm"> h</span></div><Label className="mt-1.5 !text-[10px]">Sueño medio (7 registros)</Label></div>
         <div className="bg-s1 rounded-2xl px-4 py-3"><div className="num text-[26px] font-bold leading-none">{trainedToday ? 'Sí' : 'No'}</div><Label className="mt-1.5 !text-[10px]">Entrenado hoy</Label></div>
       </div>
-      <p className="text-[12.5px] text-dim leading-snug">El sueño y la energía se registran en «Hoy». Sin estimulantes ni suplementos para compensar la falta de sueño.</p>
     </div></div>
   )
 }
@@ -109,15 +107,15 @@ function SobrietyCard({ s }: { s: Substance }) {
           <Button size="sm" variant="secondary" className="mt-4" onClick={() => setSheet('lapse')}>He consumido</Button>
         </>
       ) : (
-        <><p className="text-[14px] text-mute mt-2">Sin contador. Empieza cuando lo decidas; es tuyo y no se comparte.</p><Button size="sm" className="mt-3" onClick={() => setSheet('start')}>Empezar contador</Button></>
+        <><p className="text-[14px] text-mute mt-2">Sin contador.</p><Button size="sm" className="mt-3" onClick={() => setSheet('start')}>Empezar contador</Button></>
       )}
       <Sheet open={sheet === 'start'} onClose={() => setSheet(null)} title={`${SUBSTANCE_LABEL[s]}: empezar`}>
-        <p className="text-mute leading-relaxed">¿Cuántos días llevas sin consumir? Sé honesto: el contador solo te sirve a ti.</p>
+        <p className="text-mute leading-relaxed">¿Cuántos días llevas sin consumir?</p>
         <input inputMode="numeric" value={ago} onChange={(e) => setAgo(e.target.value.replace(/\D/g, ''))} aria-label="Días sin consumir" className="mt-4 w-full bg-s1 rounded-2xl px-4 h-14 text-[24px] font-bold" />
         <Button className="w-full mt-4" onClick={() => { c.startClean(s, Number(ago) || 0); setSheet(null) }}>EMPEZAR</Button>
       </Sheet>
       <Sheet open={sheet === 'lapse'} onClose={() => setSheet(null)} title="Registrar recaída">
-        <p className="text-mute leading-relaxed">Se reinicia el contador y se guarda tu mejor racha ({bestStreak(st)} días). Una recaída es un dato, no el final: anota qué la provocó para anticiparlo.</p>
+        <p className="text-mute leading-relaxed">El contador vuelve a 0. Tu mejor racha ({bestStreak(st)} días) se guarda.</p>
         <div className="mt-5 flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setSheet(null)}>Cancelar</Button><Button className="flex-1" onClick={() => { c.relapse(s); setSheet(null) }}>Registrar</Button></div>
       </Sheet>
     </div>
@@ -127,25 +125,23 @@ function SobrietyCard({ s }: { s: Substance }) {
 function HealthPanel() {
   const c = useCoach()
   return (
-    <div className="scroll h-full pb-10"><div className="px-6 pt-3 space-y-5">
-      <div className="bg-s1 rounded-[28px] p-5 text-[14px] leading-relaxed text-[#d8d8dc] space-y-2">
-        <p><b className="text-white">Esta app no diagnostica ni sustituye a tu médico.</b></p>
-        <p>Si tu último reconocimiento médico dejó valores fuera de rango, tienen que revisarse con un médico: entrenar fuerte no es una autorización. Mientras tanto, la app no programa esfuerzos máximos, no busca el fallo y prioriza la fase de adaptación.</p>
-        <p>Tampoco recomienda suplementos ni estimulantes para compensar la falta de sueño. Si tienes somnolencia diurna que no controlas, coméntalo con tu médico.</p>
+    <div className="scroll h-full pb-10"><div className="px-6 pt-3 space-y-6">
+      <div className="bg-s1 rounded-[28px] p-5 text-[15px] leading-snug space-y-2">
+        <p><b>La app no es médico.</b></p>
+        <p className="text-[#d8d8dc]">Si algo de tu reconocimiento está fuera de rango, consúltalo con tu médico. Mientras, sin esfuerzos máximos ni fallo.</p>
       </div>
       <div>
-        <Label>Esfuerzo normal · fatiga excesiva · alarma</Label>
-        <ul className="mt-3 space-y-3 text-[14px] leading-snug">
-          <li><b>Esfuerzo normal:</b> <span className="text-mute">cansancio muscular, ritmo cardíaco alto que baja al parar, agujetas que mejoran en 48-72 h.</span></li>
-          <li><b className="text-[#ffb340]">Fatiga excesiva:</b> <span className="text-mute">sueño malo varios días, energía baja, rendimiento que baja semana a semana, irritabilidad. → La app baja el volumen o propone descarga.</span></li>
-          <li><b className="text-danger">Señal de alarma:</b> <span className="text-mute">{ALARM_SYMPTOMS.slice(0, 7).map((x) => x.label.toLowerCase()).join('; ')}. → No se entrena y se consulta a un médico (112 si es grave).</span></li>
+        <Label>Cómo distinguirlo</Label>
+        <ul className="mt-3 space-y-3 text-[15px] leading-snug">
+          <li><b>Normal:</b> <span className="text-mute">cansancio y agujetas que mejoran en 2-3 días.</span></li>
+          <li><b className="text-[#ffb340]">Demasiada fatiga:</b> <span className="text-mute">mal sueño varios días, sin energía. Baja el volumen.</span></li>
+          <li><b className="text-danger">Alarma:</b> <span className="text-mute">dolor de pecho, mareo, falta de aire, piel amarilla. No entrenes y ve al médico (112 si es grave).</span></li>
         </ul>
       </div>
       <div>
-        <Label>Mis datos de salud (solo en este iPhone)</Label>
-        <TextArea value={c.healthNotes ?? ''} onChange={c.setHealthNotes} placeholder="Resultados de analíticas, citas pendientes, lesiones… Lo escribes tú." />
+        <Label>Mis notas de salud (solo en este iPhone)</Label>
+        <TextArea value={c.healthNotes ?? ''} onChange={c.setHealthNotes} placeholder="Analíticas, citas, lesiones…" />
       </div>
-      <div className="flex items-center gap-2 text-[12.5px] text-dim"><Icon name="info" size={15} />Nada de esto sale del dispositivo.</div>
     </div></div>
   )
 }
