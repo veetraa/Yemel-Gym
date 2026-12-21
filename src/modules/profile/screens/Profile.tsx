@@ -4,26 +4,18 @@ import { Accordion, Seg, SubLabel } from '../../../shared/components/fields'
 import { Icon } from '../../../shared/components/Icon'
 import { Hint } from '../../../shared/components/Hint'
 import { Button, Header, Label, Row, Sheet, Toggle } from '../../../shared/components/ui'
-import { copyText, readFileText, saveTextFile } from '../../../shared/lib/files'
-import { loadStatus } from '../../../shared/services/fatigueService'
-import { readiness } from '../../../shared/services/recoveryService'
-import { GOAL_KIND_LABEL, ageOf, goalProgress, resizeImage } from '../../../shared/services/profileService'
-import { chatGptPrompt } from '../../../shared/services/hybridImportService'
+import { readFileText, saveTextFile } from '../../../shared/lib/files'
+import { ageOf, resizeImage } from '../../../shared/services/profileService'
 import { personalRecords, streakWeeks } from '../../gym/services/workoutService'
-import { formatNumber, WEEKDAYS_SHORT } from '../../../shared/lib/utils'
+import { formatNumber } from '../../../shared/lib/utils'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import type { Settings } from '../../../types'
-import { BodySection } from './sections/BodySection'
-import { CoachSection } from './sections/CoachSection'
-import { GoalsSection } from './sections/GoalsSection'
 import { PersonalSection } from './sections/PersonalSection'
-import { RecoverySection } from '../../../shared/components/RecoverySection'
-import { SportSection } from './sections/SportSection'
 
 export function ProfileScreen() {
   const store = useStore()
-  const { profile: p, settings, updateSettings, updateProfile, routines, sessions, body, wellness, activities, weight, exportBackup, importBackup, resetAll, showToast } = store
+  const { profile: p, settings, updateSettings, updateProfile, routines, sessions, weight, exportBackup, importBackup, resetAll, showToast } = store
   const { push } = useNav()
   const [open, setOpen] = useState<string | null>(null)
   const [pending, setPending] = useState<string | null>(null)
@@ -36,12 +28,8 @@ export function ProfileScreen() {
   const toggle = (k: string) => setOpen(open === k ? null : k)
 
   const age = ageOf(p)
-  const goalCount = p.goals.length + (p.targetWeightKg !== undefined && !p.goals.some((g) => g.metric === 'weight') ? 1 : 0)
   const prs = personalRecords(sessions).length
   const streak = streakWeeks(sessions, p.weeklyGoal)
-  const r = readiness(wellness)
-  const l = loadStatus(sessions, activities)
-  const goalsDone = p.goals.filter((g) => goalProgress(g, { profile: p, body, sessions }).done).length
 
   const doExport = async () => {
     await saveTextFile(`forma-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportBackup(), null, 2))
@@ -67,7 +55,6 @@ export function ProfileScreen() {
           <div className="min-w-0">
             <div className="text-[26px] font-bold tracking-tight leading-tight truncate">{p.name.trim() || 'Atleta'}</div>
             <div className="num text-[14px] text-mute mt-1 tracking-normal">{[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg${p.targetWeightKg !== undefined ? ` → ${formatNumber(p.targetWeightKg)}` : ''}`].filter(Boolean).join(' · ') || 'Completa tu ficha'}</div>
-            {p.mainGoal && <div className="mt-1.5 max-w-full text-[13px] font-medium leading-snug text-glow line-clamp-2">{p.mainGoal}</div>}
           </div>
         </div>
 
@@ -76,7 +63,6 @@ export function ProfileScreen() {
           <Mini value={streak} label="Semanas seguidas" />
           <Mini value={prs} label="Récords" />
         </div>
-        {p.sports.length > 0 && <div className="flex flex-wrap gap-2 mt-5">{p.sports.map((s) => <span key={s} className="text-[12px] font-semibold text-mute bg-s2 rounded-full px-3 py-1">{s}</span>)}</div>}
 
         <Hint id="profile" className="mt-6">Toca una sección para editarla.</Hint>
 
@@ -84,21 +70,11 @@ export function ProfileScreen() {
         <div className="mt-5 border-t border-line/70">
           <Accordion icon="user" title="Datos personales" open={open === 'personal'} onToggle={() => toggle('personal')}
             summary={[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg`].filter(Boolean).join(' · ')}><PersonalSection /></Accordion>
-          <Accordion icon="bolt" title="Perfil deportivo" open={open === 'sport'} onToggle={() => toggle('sport')}
-            summary={[p.mainGoal, p.sports.join(' + '), p.availableDays.length ? p.availableDays.map((d) => WEEKDAYS_SHORT[d]).join('') : null].filter(Boolean).join(' · ') || 'Objetivo, deportes, disponibilidad'}><SportSection /></Accordion>
           <Accordion icon="flame" title="Programas" open={open === 'programs'} onToggle={() => toggle('programs')} summary="Policía Nacional 2027 · Hybrid Athlete / MMA">
             <Row onClick={() => push({ name: 'coach.police' })}><span className="flex-1 font-semibold">Policía Nacional 2027</span><Icon name="chev" size={16} className="text-dim" /></Row>
             <Row onClick={() => push({ name: 'coach.hybrid' })}><span className="flex-1 font-semibold">Hybrid Athlete / MMA</span><Icon name="chev" size={16} className="text-dim" /></Row>
             <p className="text-[12.5px] text-mute leading-snug">Son independientes: ninguno borra los datos del otro.</p>
           </Accordion>
-          <Accordion icon="trophy" title="Objetivos físicos" open={open === 'goals'} onToggle={() => toggle('goals')}
-            summary={goalCount ? `${goalCount} objetivo${goalCount > 1 ? 's' : ''}${goalsDone ? ` · ${goalsDone} cumplido${goalsDone > 1 ? 's' : ''}` : ''} · ${[...new Set(p.goals.map((g) => GOAL_KIND_LABEL[g.kind]))].join(', ')}` : 'Músculo, fuerza, resistencia, peso…'}><GoalsSection /></Accordion>
-          <Accordion icon="chart" title="Historial corporal" open={open === 'body'} onToggle={() => toggle('body')}
-            summary={body.length ? `${body.length} registro${body.length > 1 ? 's' : ''}${body.some((b) => b.photo) ? ' · con fotos' : ''}` : 'Peso, medidas y fotos'}><BodySection /></Accordion>
-          <Accordion icon="clock" title="Recuperación y fatiga" open={open === 'recovery'} onToggle={() => toggle('recovery')}
-            summary={r.level === 'unknown' ? 'Sueño, energía, fatiga, dolor' : `Hoy: recuperación ${r.level === 'good' ? 'buena' : r.level === 'moderate' ? 'media' : 'baja'}`}><RecoverySection /></Accordion>
-          <Accordion icon="star" title="Entrenador" open={open === 'coach'} onToggle={() => toggle('coach')}
-            summary={store.adjustment.active ? 'Hay ajustes activos para hoy' : l.level === 'unknown' ? 'Estado' : 'Sin ajustes'}><CoachSection /></Accordion>
           <Accordion icon="file" title="Privacidad y datos" open={open === 'data'} onToggle={() => toggle('data')} summary={`${routines.length} rutinas · ${sessions.length} sesiones · solo en este dispositivo`}>
             <div className="bg-s1 rounded-2xl p-4 text-[14px] text-mute leading-snug">Sin cuentas ni servidores. Todo queda en este iPhone. {routines.length} rutinas · {sessions.length} sesiones.</div>
             <div className="grid grid-cols-2 gap-2">
@@ -122,11 +98,6 @@ export function ProfileScreen() {
             <div>
               <Row><div className="flex-1"><div className="font-semibold">Sonido al terminar el descanso</div></div><Toggle on={settings.sound} onChange={(v) => updateSettings({ sound: v })} /></Row>
               <Row><div className="flex-1"><div className="font-semibold">Vibración</div><div className="text-[12.5px] text-mute">Solo en dispositivos compatibles</div></div><Toggle on={settings.vibrate} onChange={(v) => updateSettings({ vibrate: v })} /></Row>
-              <Row onClick={() => push({ name: 'shared.week' })}><Icon name="clock" size={20} className="text-mute" /><span className="flex-1 font-semibold">Semana y recuperación</span><Icon name="chev" size={16} className="text-dim" /></Row>
-              <Row onClick={() => updateSettings({ setupDismissed: false })}><Icon name="list" size={20} className="text-mute" /><span className="flex-1 font-semibold">Mostrar primeros pasos</span><Icon name="chev" size={16} className="text-dim" /></Row>
-              <Row onClick={() => { updateSettings({ hintsSeen: [] }); showToast('Ayudas activadas') }}><Icon name="info" size={20} className="text-mute" /><span className="flex-1 font-semibold">Volver a mostrar las ayudas</span><Icon name="chev" size={16} className="text-dim" /></Row>
-              <Row onClick={() => push({ name: 'profile.hybridImport' })}><Icon name="upload" size={20} className="text-mute" /><span className="flex-1"><span className="font-semibold block">Importar planificación híbrida</span><span className="text-[12px] text-mute">Gym + combate + atleta desde ChatGPT</span></span><Icon name="chev" size={16} className="text-dim" /></Row>
-              <Row onClick={async () => showToast((await copyText(chatGptPrompt())) ? 'Prompt copiado' : 'No se pudo copiar')}><Icon name="copy" size={20} className="text-mute" /><span className="flex-1 font-semibold">Copiar prompt híbrido para ChatGPT</span></Row>
               <Row onClick={() => setInstall(true)}><Icon name="download" size={20} className="text-mute" /><span className="flex-1 font-semibold">Instalar en la pantalla de inicio</span><Icon name="chev" size={16} className="text-dim" /></Row>
             </div>
           </Accordion>

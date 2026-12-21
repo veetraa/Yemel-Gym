@@ -9,7 +9,7 @@ import { Icon } from '../../../shared/components/Icon'
 import { Logo } from '../../../shared/components/Logo'
 import { Button, Label, Ring, Sheet } from '../../../shared/components/ui'
 import { RecoverySection } from '../../../shared/components/RecoverySection'
-import { dateKey, formatDateLong, formatDateShort, formatNumber, formatDuration, greeting, startOfWeek, weekdayIndex, WEEKDAYS_SHORT } from '../../../shared/lib/utils'
+import { dateKey, formatDateLong, formatDateShort, formatNumber, greeting, startOfWeek, weekdayIndex, WEEKDAYS_SHORT } from '../../../shared/lib/utils'
 import { loadBetween, sessionMinutes } from '../../../shared/services/fatigueService'
 import { SLOT_SHORT, nextGym, todayPlan } from '../../../shared/services/planningService'
 import { deloadStatus, readiness } from '../../../shared/services/recoveryService'
@@ -26,7 +26,6 @@ import { consecutiveHardDays } from '../../../shared/services/fatigueService'
 import { recommend } from '../../../shared/services/safetyService'
 import { streakWeeks } from '../../gym/services/workoutService'
 import { WEEKDAYS } from '../../../shared/lib/utils'
-import { SetupGuide } from '../components/SetupGuide'
 import type { SlotType } from '../../../types'
 
 const DAY = 86400000
@@ -90,8 +89,6 @@ export function HomeScreen() {
         <h1 className="display text-[34px] mt-7">{greeting()}{profile.name.trim() ? `, ${profile.name.trim()}` : ''}</h1>
         {t.slot && <span className="inline-block mt-2.5 text-[13px] font-semibold text-glow bg-glow/10 rounded-full px-3 py-1">{TODAY_LABEL[t.slot.type]}{t.slot.label && t.slot.type !== 'rest' && t.slot.type !== 'recovery' ? ` · ${t.slot.label}` : ''}</span>}
       </div>
-
-      <SetupGuide />
 
       <div className="px-5 mt-6 space-y-3">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
@@ -167,7 +164,6 @@ export function HomeScreen() {
             <div className="flex gap-2 mt-3"><Button size="sm" onClick={() => deloadAction('start')}>Iniciar descarga</Button><Button variant="secondary" size="sm" onClick={() => deloadAction('snooze')}>Más adelante</Button></div>
           </div>
         )}
-        {adjustment.notes.map((n, i) => <p key={i} className="mt-3 text-[14px] leading-snug text-[#d8d8dc] flex gap-2.5"><Icon name="info" size={17} className="shrink-0 mt-0.5 text-glow" />{n}</p>)}
         {!todayLogged && (
           <button onClick={() => setCheckin(true)} className="mt-3 w-full flex items-center gap-3 bg-s1 rounded-2xl px-4 py-3.5 text-left active:bg-s2">
             <div className="flex-1"><div className="font-semibold text-[15px]">Registro de hoy</div><div className="text-[12.5px] text-mute mt-0.5">{r.level === 'unknown' ? 'Sueño y estado' : 'Actualizar'}</div></div>
@@ -195,11 +191,6 @@ export function HomeScreen() {
               )
             })}
           </div>
-        </div>
-        <div className="grid grid-cols-3 gap-3 mt-7">
-          <MiniStat label="Días" value={`${week.days.filter(Boolean).length}`} />
-          <MiniStat label="Tiempo" value={week.minutes ? formatDuration(week.minutes * 60000) : '0 min'} />
-          <MiniStat label="Carga (UA)" value={formatNumber(Math.round(week.load), 0)} />
         </div>
       </section>
 
