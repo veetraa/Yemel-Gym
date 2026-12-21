@@ -17,7 +17,7 @@ export function HybridProgram() {
 }
 
 export function HybridBody() {
-  const { profile, plan, planRoutine, ctx, sessions } = useStore()
+  const { profile, plan, planRoutine, ctx } = useStore()
   const { go, pop } = useNav()
   const dl = deloadStatus(ctx)
   const gym = plan.slots.filter((s) => s.type === 'gym').length
@@ -26,7 +26,6 @@ export function HybridBody() {
   return (
     <div className="scroll flex-1 px-6 pb-10">
       <h2 className="display text-[40px] mt-1">Fuerza · potencia · combate</h2>
-      <p className="text-mute text-[14px] leading-relaxed mt-2">Programa independiente del de Policía. Comparte con él peso corporal, descanso y recuperación. {profile.mainGoal ?? ''}</p>
 
       <div className="grid grid-cols-3 gap-3 mt-5">
         {[['Gimnasio', gym, profile.weeklyGoal], ['Combate', combat, profile.contactSessionsPerWeek ?? 0], ['Duros', hard, 1]].map(([l, n, t]) => (
@@ -41,15 +40,14 @@ export function HybridBody() {
         ))}
       </div>
 
-      <Label className="mt-8">Reglas para combinar sin sobrecargarte</Label>
-      <ul className="mt-3 space-y-2.5 text-[14px] leading-snug text-[#d8d8dc]">
-        <li>· Gimnasio y Jiu-Jitsu/MMA en horas separadas: gimnasio a las 06:00, combate por la tarde.</li>
-        <li>· Máximo una sesión de combate dura (sparring o intensidad alta) por semana al empezar.</li>
-        <li>· Piernas pesadas no el día anterior a un sparring: la app avisa al planificar.</li>
-        <li>· Sube la frecuencia solo si en 4 semanas cumples ≥ 80 % y la recuperación es buena.</li>
-        <li>· Cada {profile.deloadEveryWeeks ?? 5} semanas, semana de descarga (sugerida, nunca impuesta).</li>
+      <Label className="mt-8">Reglas</Label>
+      <ul className="mt-3 space-y-2 text-[14.5px] leading-snug text-[#d8d8dc]">
+        <li>· Gimnasio por la mañana, combate por la tarde.</li>
+        <li>· Una sola sesión dura de combate por semana.</li>
+        <li>· Piernas pesadas, no el día antes de sparring.</li>
+        <li>· Descarga cada {profile.deloadEveryWeeks ?? 5} semanas.</li>
       </ul>
-      <p className="text-[13px] text-mute mt-4">{dl.state === 'active' ? 'Descarga en curso.' : dl.state === 'suggested' ? 'La app sugiere una descarga ahora (ver Inicio o Recovery).' : `Rutina activa: ${planRoutine?.name ?? 'ninguna'} · ${sessions.length} sesiones registradas.`}</p>
+      <p className="text-[13px] text-mute mt-4">{dl.state === 'active' ? 'Descarga en curso.' : dl.state === 'suggested' ? 'Toca descarga (mira Recovery).' : `Rutina: ${planRoutine?.name ?? 'ninguna'}`}</p>
 
       <div className="grid grid-cols-2 gap-2 mt-6">
         <Button variant="secondary" size="md" onClick={() => { pop(); go('gym', 'routines') }}>Rutinas</Button>
