@@ -110,6 +110,10 @@ export interface Wellness {
   soreness?: number
   recovery?: number
   soreAreas?: string[]
+  /** Estrés percibido (1-5) */
+  stress?: number
+  /** Señales de alarma marcadas por el usuario (ids de safetyService) */
+  symptoms?: string[]
   note?: string
 }
 

@@ -19,7 +19,7 @@ export const HYBRID_DEFAULTS: Partial<Profile> = {
 
 /** Datos iniciales del propietario (editables). Solo se precarga lo que se ha indicado. */
 export const DEFAULT_PROFILE: Profile = {
-  name: '', ageManual: 23, heightCm: 171, weightKg: 60,
+  name: 'Yemel', ageManual: 23, heightCm: 171, weightKg: 61,
   secondaryGoals: [], sports: ['Gimnasio', 'MMA'], weeklyGoal: 4, availableDays: [], equipment: [], goals: [], restDays: [6],
   ...HYBRID_DEFAULTS,
 }

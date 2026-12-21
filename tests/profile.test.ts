@@ -20,7 +20,7 @@ const sess = (daysAgo: number, minutes = 60, rpe?: number): Session => ({
 
 describe('perfil', () => {
   it('precarga 23 años, 171 cm, 60 kg y no inventa nada más', () => {
-    expect(DEFAULT_PROFILE).toMatchObject({ ageManual: 23, heightCm: 171, weightKg: 60, athleteType: 'Balanced Hybrid Athlete', primaryDiscipline: 'MMA', weeklyGoal: 3, contactSessionsPerWeek: 2, recoveryDaysPerWeek: 2 })
+    expect(DEFAULT_PROFILE).toMatchObject({ ageManual: 23, heightCm: 171, weightKg: 61, athleteType: 'Balanced Hybrid Athlete', primaryDiscipline: 'MMA', weeklyGoal: 3, contactSessionsPerWeek: 2, recoveryDaysPerWeek: 2 })
     expect(DEFAULT_PROFILE.birthDate).toBeUndefined()
     expect(DEFAULT_PROFILE.targetWeightKg).toBeUndefined()
     expect(DEFAULT_PROFILE.goals).toEqual([])
@@ -35,11 +35,11 @@ describe('perfil', () => {
   it('el peso actual sale de la última medición', () => {
     const body: BodyEntry[] = [{ id: 'a', ts: 1, weight: 61 }, { id: 'b', ts: 5, weight: 62.5 }, { id: 'c', ts: 9, waist: 80 }]
     expect(currentWeight(profile, body)).toBe(62.5)
-    expect(currentWeight(profile, [])).toBe(60)
+    expect(currentWeight(profile, [])).toBe(61)
   })
   it('migra ajustes antiguos', () => {
     expect(migrateLegacy({ name: 'Yemel', bodyWeight: 64, weeklyGoal: 3, experience: 'advanced' })).toMatchObject({ name: 'Yemel', weightKg: 64, weeklyGoal: 3, experience: 'advanced' })
-    expect(migrateLegacy(undefined).weightKg).toBe(60)
+    expect(migrateLegacy(undefined).weightKg).toBe(61)
   })
   it('progreso de objetivos', () => {
     const g: Goal = { id: 'g', kind: 'weight', title: 'Subir a 65', metric: 'weight', unit: 'kg', start: 60, target: 65, createdAt: 0 }

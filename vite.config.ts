@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Forma — Entrenamiento personal',
-        short_name: 'Forma',
+        name: 'YEMEL GYM — Entrenador personal',
+        short_name: 'Yemel Gym',
         description: 'Entrenamiento de fuerza local-first, sin cuentas ni suscripciones.',
         lang: 'es',
         start_url: './',

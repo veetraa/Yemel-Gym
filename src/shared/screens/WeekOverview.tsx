@@ -15,7 +15,7 @@ import type { SlotType } from '../../types'
 const TONE: Record<SlotType, string> = { gym: 'bg-white text-black', combat: 'bg-accent text-black', recovery: 'bg-s3 text-white', rest: 'bg-s1 text-dim border border-line' }
 const LEVEL = { error: 'text-danger', warning: 'text-[#ffb340]', info: 'text-mute' } as const
 
-export function WeekOverview() {
+export function WeekOverview({ embedded = false }: { embedded?: boolean }) {
   const { plan, profile, planRoutine, setRestDays, resetWeek, showToast } = useStore()
   const { pop, go } = useNav()
   const [reset, setReset] = useState(false)
@@ -27,9 +27,9 @@ export function WeekOverview() {
 
   return (
     <div className="h-full flex flex-col">
-      <Header title="Semana y recuperación" onBack={pop} />
-      <div className="scroll flex-1 px-6 pb-10">
-        <p className="text-mute text-[14.5px] leading-relaxed">Gimnasio en <b className="text-white">Gym</b> · combate en <b className="text-white">Combat</b> · descansos aquí.</p>
+      {!embedded && <Header title="Semana y recuperación" onBack={pop} />}
+      <div className={`scroll flex-1 px-6 pb-10 ${embedded ? "pt-3" : ""}`}>
+        <p className="text-mute text-[14.5px] leading-relaxed">Gimnasio en <b className="text-white">Rutinas</b> · combate en <b className="text-white">Combate</b> · descansos aquí.</p>
         <div className="grid grid-cols-3 gap-3 mt-5">
           <Count label="Gimnasio" n={gymN} target={profile.weeklyGoal} />
           <Count label="Combate" n={count('combat')} target={profile.contactSessionsPerWeek} />

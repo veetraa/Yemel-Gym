@@ -15,7 +15,7 @@ export function PhilosophyRoot() {
   const key = sub.philosophy ?? 'today'
   return (
     <div className="h-full flex flex-col">
-      <Header title="Filosofía" large />
+      <Header title="Estoicismo" large />
       <SubTabs id="philo" items={SUBS} value={key} onChange={(k) => setSub('philosophy', k)} />
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">

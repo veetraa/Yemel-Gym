@@ -11,7 +11,8 @@ interface Pal { top: string; mid: string; bottom: string; bloom: string; at: str
 const PAL: Record<Key, Pal> = {
   home: { top: '#c3d3e4', mid: '#456482', bottom: '#0b141e', bloom: 'rgba(255,196,140,.62)', at: '18% 42%' },
   gym: { top: '#9db9d1', mid: '#2c4a66', bottom: '#09121b', bloom: 'rgba(255,186,120,.55)', at: '24% 38%' },
-  combat: { top: '#b98a7e', mid: '#52303a', bottom: '#0d0a10', bloom: 'rgba(255,128,84,.58)', at: '20% 44%' },
+  progress: { top: '#a9b8c9', mid: '#34506a', bottom: '#09111a', bloom: 'rgba(170,210,255,.42)', at: '26% 40%' },
+  recovery: { top: '#9fc3c0', mid: '#2f5758', bottom: '#09141a', bloom: 'rgba(150,235,215,.4)', at: '22% 42%' },
   philosophy: { top: '#d1c2a6', mid: '#625c54', bottom: '#0e0f12', bloom: 'rgba(255,226,166,.55)', at: '70% 30%' },
   profile: { top: '#9aa9bb', mid: '#323d4e', bottom: '#0a0d12', bloom: 'rgba(210,225,255,.38)', at: '30% 36%' },
   welcome: { top: '#cfdcea', mid: '#4a6a8c', bottom: '#070c12', bloom: 'rgba(255,200,146,.75)', at: '16% 50%' },

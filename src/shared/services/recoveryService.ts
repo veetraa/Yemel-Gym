@@ -29,6 +29,7 @@ function scoreOf(entry: Wellness): { score?: number; reasons: string[] } {
   add(entry.energy, (e) => (e - 1) / 4, (e) => (e <= 2 ? `Energía baja (${e}/5)` : undefined))
   add(entry.fatigue, (f) => 1 - (f - 1) / 4, (f) => (f >= 4 ? `Fatiga muscular alta (${f}/5)` : undefined))
   add(entry.soreness, (s) => 1 - (s - 1) / 4, (s) => (s >= 4 ? `Dolor muscular alto (${s}/5)` : undefined))
+  add(entry.stress, (x) => 1 - (x - 1) / 4, (x) => (x >= 4 ? `Estrés alto (${x}/5)` : undefined))
   add(entry.recovery, (r) => (r - 1) / 4, (r) => (r <= 2 ? `Recuperación percibida baja (${r}/5)` : undefined))
   if (comps.length < 2) return { reasons: [] }
   return { score: comps.reduce((a, c) => a + Math.min(1, Math.max(0, c.v)), 0) / comps.length, reasons: comps.map((c) => c.reason).filter((x): x is string => !!x) }
