@@ -1,12 +1,9 @@
-import { motion } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { Accordion, Seg, SubLabel } from '../../../shared/components/fields'
 import { Icon } from '../../../shared/components/Icon'
-import { Hint } from '../../../shared/components/Hint'
-import { Button, Header, Label, Row, Sheet, Toggle } from '../../../shared/components/ui'
+import { Button, Header, Row, Sheet, Toggle } from '../../../shared/components/ui'
 import { readFileText, saveTextFile } from '../../../shared/lib/files'
 import { ageOf, resizeImage } from '../../../shared/services/profileService'
-import { personalRecords, streakWeeks } from '../../gym/services/workoutService'
 import { formatNumber } from '../../../shared/lib/utils'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
@@ -28,8 +25,6 @@ export function ProfileScreen() {
   const toggle = (k: string) => setOpen(open === k ? null : k)
 
   const age = ageOf(p)
-  const prs = personalRecords(sessions).length
-  const streak = streakWeeks(sessions, p.weeklyGoal)
 
   const doExport = async () => {
     await saveTextFile(`forma-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportBackup(), null, 2))
@@ -58,23 +53,15 @@ export function ProfileScreen() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 mt-7 divide-x divide-line">
-          <Mini value={sessions.length} label="Sesiones" />
-          <Mini value={streak} label="Semanas seguidas" />
-          <Mini value={prs} label="Récords" />
-        </div>
 
-        <Hint id="profile" className="mt-6">Toca una sección para editarla.</Hint>
 
         {/* Secciones */}
         <div className="mt-5 border-t border-line/70">
+          <Row onClick={() => push({ name: 'more.progress' })}><Icon name="chart" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Progreso: fuerza y peso</span><Icon name="chev" size={16} className="text-dim" /></Row>
+          <Row onClick={() => push({ name: 'more.recovery' })}><Icon name="heart" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Hábitos y recuperación</span><Icon name="chev" size={16} className="text-dim" /></Row>
+          <Row onClick={() => push({ name: 'more.philosophy' })}><Icon name="column" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Estoicismo</span><Icon name="chev" size={16} className="text-dim" /></Row>
           <Accordion icon="user" title="Datos personales" open={open === 'personal'} onToggle={() => toggle('personal')}
             summary={[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg`].filter(Boolean).join(' · ')}><PersonalSection /></Accordion>
-          <Accordion icon="flame" title="Programas" open={open === 'programs'} onToggle={() => toggle('programs')} summary="Policía Nacional 2027 · Hybrid Athlete / MMA">
-            <Row onClick={() => push({ name: 'coach.police' })}><span className="flex-1 font-semibold">Policía Nacional 2027</span><Icon name="chev" size={16} className="text-dim" /></Row>
-            <Row onClick={() => push({ name: 'coach.hybrid' })}><span className="flex-1 font-semibold">Hybrid Athlete / MMA</span><Icon name="chev" size={16} className="text-dim" /></Row>
-            <p className="text-[12.5px] text-mute leading-snug">Son independientes: ninguno borra los datos del otro.</p>
-          </Accordion>
           <Accordion icon="file" title="Privacidad y datos" open={open === 'data'} onToggle={() => toggle('data')} summary={`${routines.length} rutinas · ${sessions.length} sesiones · solo en este dispositivo`}>
             <div className="bg-s1 rounded-2xl p-4 text-[14px] text-mute leading-snug">Sin cuentas ni servidores. Todo queda en este iPhone. {routines.length} rutinas · {sessions.length} sesiones.</div>
             <div className="grid grid-cols-2 gap-2">
@@ -141,11 +128,3 @@ export function ProfileScreen() {
   )
 }
 
-function Mini({ value, label }: { value: number; label: string }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="px-3 first:pl-0 last:pr-0">
-      <div className="num text-[26px] font-bold leading-none">{value}</div>
-      <Label className="mt-1.5 !text-[10px]">{label}</Label>
-    </motion.div>
-  )
-}

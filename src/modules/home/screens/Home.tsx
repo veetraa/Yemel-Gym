@@ -4,51 +4,44 @@
  * Lo único que se gestiona aquí son los indicadores globales de recuperación.
  */
 import { motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Icon } from '../../../shared/components/Icon'
 import { Logo } from '../../../shared/components/Logo'
-import { Button, Label, Ring, Sheet } from '../../../shared/components/ui'
+import { Button, Label, Sheet } from '../../../shared/components/ui'
 import { RecoverySection } from '../../../shared/components/RecoverySection'
-import { dateKey, formatDateLong, formatDateShort, formatNumber, greeting, startOfWeek, weekdayIndex, WEEKDAYS_SHORT } from '../../../shared/lib/utils'
-import { loadBetween, sessionMinutes } from '../../../shared/services/fatigueService'
-import { SLOT_SHORT, nextGym, todayPlan } from '../../../shared/services/planningService'
-import { deloadStatus, readiness } from '../../../shared/services/recoveryService'
+import { dateKey, formatDateLong, greeting, startOfWeek, weekdayIndex } from '../../../shared/lib/utils'
+import { nextGym, todayPlan } from '../../../shared/services/planningService'
+import { readiness } from '../../../shared/services/recoveryService'
 import { estimateMinutes } from '../../gym/services/workoutService'
-import { INTENSITY_LABEL, isCombat } from '../../combat/services/combatService'
+import { INTENSITY_LABEL } from '../../combat/services/combatService'
 import { quoteOfDay } from '../../philosophy/services/philosophyService'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import { useCoach } from '../../coach/store'
-import { daysClean } from '../../coach/services/habitService'
 import { summarize } from '../../coach/services/policeService'
 import { formatMark } from '../../coach/data/police'
 import { consecutiveHardDays } from '../../../shared/services/fatigueService'
 import { recommend } from '../../../shared/services/safetyService'
-import { streakWeeks } from '../../gym/services/workoutService'
 import { WEEKDAYS } from '../../../shared/lib/utils'
 import type { SlotType } from '../../../types'
 
 const DAY = 86400000
-const DOT: Record<SlotType, string> = { gym: 'bg-white/90 text-black', combat: 'bg-accent/90 text-black', recovery: 'bg-s3 text-white', rest: 'bg-s2 text-dim' }
 const TODAY_LABEL: Record<SlotType, string> = { gym: 'Gimnasio', combat: 'Combate', recovery: 'Recuperación activa', rest: 'Descanso' }
 
 export function HomeScreen() {
-  const { profile, sessions, activities, wellness, plan, ctx, active, adjustment, deloadAction, planRoutine, startWorkout, setGymDays, showToast, weight } = useStore()
+  const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast } = useStore()
   const coach = useCoach()
-  const { go, push } = useNav()
+  const { go } = useNav()
   const [checkin, setCheckin] = useState(false)
   const t = todayPlan(ctx)
   const gym = nextGym(ctx)
-  const deload = deloadStatus(ctx)
   const r = readiness(wellness)
-  const todayLogged = wellness.some((w) => w.id === dateKey())
   const today = weekdayIndex()
   const quote = quoteOfDay(new Date())
   const lastGym = sessions[0]
   const rec = recommend(wellness.find((w) => w.id === dateKey()) ?? r.entry, r.level, consecutiveHardDays(sessions, activities))
   const stop = rec.level === 'stop'
   const combatMin = profile.combatMinutes ?? 60
-  const streak = streakWeeks(sessions, profile.weeklyGoal)
   const ps = summarize(coach.marks, coach.police)
   const weakest = ps.tests.filter((x) => x.mark && !x.eliminated && x.nextMark).sort((a, b) => (a.points ?? 0) - (b.points ?? 0))[0]
   const elim = ps.tests.find((x) => x.eliminated)
@@ -69,17 +62,6 @@ export function HomeScreen() {
     return undefined
   })()
 
-  const week = useMemo(() => {
-    const start = startOfWeek()
-    const end = start + 7 * DAY
-    const g = sessions.filter((s) => s.endedAt >= start && s.endedAt < end)
-    const a = activities.filter((x) => x.ts >= start && x.ts < end)
-    const days = Array(7).fill(false) as boolean[]
-    for (const s of g) days[Math.min(6, Math.floor((s.endedAt - start) / DAY))] = true
-    for (const x of a) days[Math.min(6, Math.floor((x.ts - start) / DAY))] = true
-    return { days, minutes: g.reduce((acc, s) => acc + sessionMinutes(s), 0) + a.reduce((acc, x) => acc + x.minutes, 0), load: loadBetween(sessions, activities, start, end).total, completed: g.length + a.filter(isCombat).length }
-  }, [sessions, activities])
-  const planned = plan.slots.filter((s) => s.type === 'gym' || s.type === 'combat' || s.routineDayId).length || profile.weeklyGoal
   const ago = (ts: number) => { const d = Math.floor((Date.now() - ts) / DAY); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días` }
 
   return (
@@ -107,7 +89,6 @@ export function HomeScreen() {
               <><div className="text-[12.5px] text-mute font-semibold mt-2">{gym.label === 'Hoy' ? 'Hoy' : `Próximo · ${gym.label}`}</div>
                 <div className="display-b text-[28px] mt-0.5">{gym.day.name}</div>
                 <div className="text-[13.5px] text-mute mt-1">{gym.day.exercises.length} ejercicios · ~{estimateMinutes(gym.day)} min</div>
-                <div className="text-[13px] text-[#d8d8dc] mt-2.5 leading-snug"><b className="text-white">Objetivo:</b> {t.slot?.focus ?? 'Buena técnica, sin fallo.'}</div>
                 <Button className="w-full mt-4" onClick={() => { startWorkout(planRoutine, gym.day); go('gym', 'today') }}>INICIAR ENTRENAMIENTO</Button></>
             ) : <div className="text-[15px] text-mute mt-2">Sin días asignados. Revisa Training → Semana.</div>}
             {lastGym && <div className="text-[12px] text-dim mt-3">Último: {lastGym.dayName} · {ago(lastGym.endedAt)}</div>}
@@ -123,21 +104,16 @@ export function HomeScreen() {
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => go('recovery', 'today')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+          <button onClick={() => setCheckin(true)} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Recuperación</Label>
             <div className="display-b text-[26px] mt-3">{rec.level === 'unknown' ? 'Sin registro' : rec.title}</div>
             <div className="text-[12px] text-mute mt-1">{r.level === 'unknown' ? 'Registra sueño y energía' : `Nivel ${r.level === 'good' ? 'bueno' : r.level === 'moderate' ? 'medio' : 'bajo'}`}</div>
           </button>
-          <button onClick={() => go('progress', 'police')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+          <button onClick={() => go('police')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Próximo objetivo</Label>
             <div className="display-b text-[26px] mt-3 leading-[1]">{next ? next.title : 'Mide tus pruebas'}</div>
             <div className="text-[12px] text-mute mt-1">{next ? next.sub : 'Policía Nacional 2027'}</div>
           </button>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          <MiniStat label="Racha (sem.)" value={String(streak)} />
-          <MiniStat label="Peso" value={weight !== undefined ? `${formatNumber(weight)}` : '—'} />
-          <MiniStat label="Sin alcohol" value={coach.sobriety.alcohol ? `${daysClean(coach.sobriety.alcohol)} d` : '—'} />
         </div>
         <button onClick={() => go('philosophy', 'today')} className="w-full text-left bg-s1 rounded-[22px] p-5 active:bg-s2">
           <div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-full bg-s2 grid place-items-center text-glow"><Icon name="column" size={17} /></span><Label>Estoicismo</Label><span className="ml-auto text-[12px] font-semibold text-glow flex items-center gap-0.5">Abrir<Icon name="chev" size={14} /></span></div>
@@ -146,64 +122,8 @@ export function HomeScreen() {
         </button>
       </div>
 
-      {/* Recuperación: indicadores globales compartidos */}
-      <section className="px-5 mt-10">
-        <Label>Recuperación</Label>
-        {t.slot?.type === 'recovery' && !t.done && (
-          <button onClick={() => push({ name: 'shared.mobility' })} className="mt-3 w-full flex items-center gap-3 bg-s1 rounded-2xl px-4 py-3.5 text-left active:bg-s2">
-            <Icon name="clock" size={20} className="text-glow" /><div className="flex-1"><div className="font-semibold text-[15px]">Recuperación activa</div><div className="text-[12.5px] text-mute mt-0.5">Movilidad</div></div><Icon name="chev" size={16} className="text-dim" />
-          </button>
-        )}
-        {deload.state === 'active' && (
-          <div className="mt-3 bg-s1 rounded-2xl p-4"><div className="font-bold">Descarga activa</div><p className="text-[13.5px] text-mute mt-1 leading-snug">Hasta el {formatDateShort(deload.endsAt!)}</p><Button variant="secondary" size="sm" className="mt-3" onClick={() => deloadAction('end')}>Terminar descarga</Button></div>
-        )}
-        {(deload.state === 'suggested' || deload.state === 'due-fine') && (
-          <div className="mt-3 bg-s1 rounded-2xl p-4">
-            <div className="font-bold">{deload.state === 'suggested' ? 'Descarga recomendada' : `Llevas ${deload.weeksSince} semanas sin descarga`}</div>
-            <p className="text-[13.5px] text-mute mt-1 leading-snug">{deload.state === 'suggested' ? `${deload.reasons.join('. ')}.` : 'Puedes posponerla.'}</p>
-            <div className="flex gap-2 mt-3"><Button size="sm" onClick={() => deloadAction('start')}>Iniciar descarga</Button><Button variant="secondary" size="sm" onClick={() => deloadAction('snooze')}>Más adelante</Button></div>
-          </div>
-        )}
-        {!todayLogged && (
-          <button onClick={() => setCheckin(true)} className="mt-3 w-full flex items-center gap-3 bg-s1 rounded-2xl px-4 py-3.5 text-left active:bg-s2">
-            <div className="flex-1"><div className="font-semibold text-[15px]">Registro de hoy</div><div className="text-[12.5px] text-mute mt-0.5">{r.level === 'unknown' ? 'Sueño y estado' : 'Actualizar'}</div></div>
-            <Icon name="chev" size={16} className="text-dim" />
-          </button>
-        )}
-        {todayLogged && !adjustment.notes.length && deload.state === 'not-due' && <p className="mt-2 text-[14px] text-mute">Recuperación {r.level === 'good' ? 'buena' : r.level === 'moderate' ? 'media' : r.level === 'low' ? 'baja' : 'registrada'}</p>}
-      </section>
-
-      {/* Progreso: resumen */}
-      <section className="px-5 mt-11">
-        <div className="flex items-end justify-between"><Label>Esta semana</Label><button onClick={() => go('progress')} className="text-[12px] font-semibold text-glow">Ver progreso</button></div>
-        <div className="mt-4 flex items-center gap-5">
-          <Ring value={week.completed / Math.max(1, planned)} size={84} stroke={7}><div className="num text-2xl font-bold leading-none">{week.completed}<span className="text-mute text-base">/{planned}</span></div></Ring>
-          <div className="flex-1 flex justify-between">
-            {WEEKDAYS_SHORT.map((l, i) => {
-              const s = plan.slots[i]; const done = week.days[i]; const isToday = i === today
-              return (
-                <div key={i} className="flex flex-col items-center gap-2">
-                  <div className={`w-8 h-8 rounded-full grid place-items-center text-[11px] font-bold ${s ? DOT[s.type] : 'bg-s2'} ${isToday ? 'ring-2 ring-white ring-offset-2 ring-offset-bg' : ''} ${done ? '' : 'opacity-60'}`} aria-label={`${l}: ${s?.label ?? ''}${done ? ', hecho' : ''}`}>
-                    {done ? <Icon name="check" size={15} stroke={3.2} /> : s ? SLOT_SHORT[s.type] : ''}
-                  </div>
-                  <span className={`text-[11px] font-semibold ${isToday ? 'text-white' : 'text-dim'}`}>{l}</span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
       <Sheet open={checkin} onClose={() => setCheckin(false)} title="Cómo te sientes hoy"><div className="space-y-5 pb-4"><RecoverySection /></div></Sheet>
     </div>
   )
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-s1 rounded-3xl px-4 pt-4 pb-3.5">
-      <Label className="!text-[10px]">{label}</Label>
-      <div className="num display-b text-[34px] leading-none mt-5 whitespace-nowrap">{value}</div>
-    </div>
-  )
-}

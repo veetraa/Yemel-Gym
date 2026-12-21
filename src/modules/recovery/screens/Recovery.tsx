@@ -17,12 +17,12 @@ import { TextArea } from './TextArea'
 const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'habits', label: 'Hábitos' }]
 const TONE = { stop: 'bg-danger/15 ring-danger/40', recover: 'bg-[#ffb340]/10 ring-[#ffb340]/40', moderate: 'bg-[#ffb340]/10 ring-[#ffb340]/30', normal: 'bg-glow/10 ring-glow/30', light: 'bg-glow/10 ring-glow/30', unknown: 'bg-s1 ring-white/10' } as const
 
-export function RecoveryScreen() {
+export function RecoveryScreen({ onBack }: { onBack?: () => void }) {
   const { sub, setSub } = useNav()
   const key = sub.recovery ?? 'today'
   return (
     <div className="h-full flex flex-col">
-      <Header title="Recovery" large />
+      <Header title="Hábitos y recuperación" large onBack={onBack} />
       <SubTabs id="recovery" items={SUBS} value={key} onChange={(k) => setSub('recovery', k)} />
       <div className="flex-1 min-h-0 relative"><div className="absolute inset-0">
         {key === 'today' && <TodayPanel />}

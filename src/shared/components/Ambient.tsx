@@ -5,9 +5,7 @@ type Key = Tab | 'welcome'
 const TINT: Record<Key, string> = {
   home: 'rgba(76,195,255,.20)',
   gym: 'rgba(76,150,255,.20)',
-  progress: 'rgba(150,130,255,.17)',
-  recovery: 'rgba(70,220,190,.16)',
-  philosophy: 'rgba(255,196,120,.15)',
+  police: 'rgba(76,150,255,.18)',
   profile: 'rgba(180,200,230,.12)',
   welcome: 'rgba(76,195,255,.26)',
 }

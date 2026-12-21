@@ -11,13 +11,13 @@ import { GymProgress } from '../../gym/screens/GymProgress'
 import { BodySection } from '../../profile/screens/sections/BodySection'
 import { GeneralProgress } from './GeneralProgress'
 
-const SUBS = [{ key: 'police', label: 'Policía' }, { key: 'gym', label: 'Fuerza' }, { key: 'body', label: 'Cuerpo' }]
+const SUBS = [{ key: 'gym', label: 'Fuerza' }, { key: 'body', label: 'Cuerpo' }]
 
-export function ProgressScreen() {
-  const [key, setKey] = useState('police')
+export function ProgressScreen({ onBack }: { onBack?: () => void }) {
+  const [key, setKey] = useState('gym')
   return (
     <div className="h-full flex flex-col">
-      <Header title="Progreso" large />
+      <Header title="Progreso" large onBack={onBack} />
       <SubTabs id="progress" items={SUBS} value={key} onChange={(k) => setKey(k)} />
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">
