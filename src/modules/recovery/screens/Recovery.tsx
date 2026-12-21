@@ -14,7 +14,7 @@ import { useCoach } from '../../coach/store'
 import type { Substance } from '../../coach/types'
 import { TextArea } from './TextArea'
 
-const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'habits', label: 'Hábitos' }, { key: 'health', label: 'Salud' }]
+const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'habits', label: 'Hábitos' }]
 const TONE = { stop: 'bg-danger/15 ring-danger/40', recover: 'bg-[#ffb340]/10 ring-[#ffb340]/40', moderate: 'bg-[#ffb340]/10 ring-[#ffb340]/30', normal: 'bg-glow/10 ring-glow/30', light: 'bg-glow/10 ring-glow/30', unknown: 'bg-s1 ring-white/10' } as const
 
 export function RecoveryScreen() {

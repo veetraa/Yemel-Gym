@@ -5,10 +5,7 @@ import { useNav, type Screen } from '../../nav'
 import { EntryEditor, PhilosopherDetail, PillarDetail, ReflectionDetail } from './screens/Details'
 import { FavoritesPanel, JournalPanel, PhilosophersPanel, PillarsPanel, QuotesPanel, ReflectionsPanel, TodayPanel } from './screens/Panels'
 
-const SUBS = [
-  { key: 'today', label: 'Hoy' }, { key: 'quotes', label: 'Frases' }, { key: 'philosophers', label: 'Filósofos' }, { key: 'reflections', label: 'Reflexiones' },
-  { key: 'pillars', label: 'Pilares' }, { key: 'journal', label: 'Diario' }, { key: 'favorites', label: 'Favoritos' },
-]
+const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'quotes', label: 'Frases' }, { key: 'journal', label: 'Diario' }]
 
 export function PhilosophyRoot() {
   const { sub, setSub } = useNav()

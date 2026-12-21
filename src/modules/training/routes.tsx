@@ -18,12 +18,8 @@ import { HistoryPanel } from './HistoryPanel'
 const SUBS = [
   { key: 'today', label: 'Hoy' },
   { key: 'programs', label: 'Programas' },
-  { key: 'week', label: 'Semana' },
   { key: 'routines', label: 'Rutinas' },
-  { key: 'library', label: 'Ejercicios' },
-  { key: 'loads', label: 'Pesos' },
   { key: 'combat', label: 'Combate' },
-  { key: 'history', label: 'Historial' },
 ]
 
 export function TrainingRoot() {

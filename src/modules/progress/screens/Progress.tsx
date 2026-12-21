@@ -11,10 +11,10 @@ import { GymProgress } from '../../gym/screens/GymProgress'
 import { BodySection } from '../../profile/screens/sections/BodySection'
 import { GeneralProgress } from './GeneralProgress'
 
-const SUBS = [{ key: 'general', label: 'General' }, { key: 'police', label: 'Policía' }, { key: 'gym', label: 'Fuerza' }, { key: 'combat', label: 'Combate' }, { key: 'body', label: 'Cuerpo' }]
+const SUBS = [{ key: 'police', label: 'Policía' }, { key: 'gym', label: 'Fuerza' }, { key: 'body', label: 'Cuerpo' }]
 
 export function ProgressScreen() {
-  const [key, setKey] = useState('general')
+  const [key, setKey] = useState('police')
   return (
     <div className="h-full flex flex-col">
       <Header title="Progreso" large />
