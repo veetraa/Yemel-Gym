@@ -67,7 +67,7 @@ export function ProfileScreen() {
           <div className="min-w-0">
             <div className="text-[26px] font-bold tracking-tight leading-tight truncate">{p.name.trim() || 'Atleta'}</div>
             <div className="num text-[14px] text-mute mt-1 tracking-normal">{[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg${p.targetWeightKg !== undefined ? ` → ${formatNumber(p.targetWeightKg)}` : ''}`].filter(Boolean).join(' · ') || 'Completa tu ficha'}</div>
-            {p.mainGoal && <div className="mt-2 inline-block max-w-full text-[11.5px] font-semibold leading-snug bg-white/12 text-white ring-1 ring-inset ring-white/20 backdrop-blur-xl rounded-2xl px-3 py-1.5 line-clamp-2">{p.mainGoal}</div>}
+            {p.mainGoal && <div className="mt-1.5 max-w-full text-[13px] font-medium leading-snug text-glow line-clamp-2">{p.mainGoal}</div>}
           </div>
         </div>
 
@@ -78,7 +78,7 @@ export function ProfileScreen() {
         </div>
         {p.sports.length > 0 && <div className="flex flex-wrap gap-2 mt-5">{p.sports.map((s) => <span key={s} className="text-[12px] font-semibold text-mute bg-s2 rounded-full px-3 py-1">{s}</span>)}</div>}
 
-        <Hint id="profile" className="mt-6">Edita tus datos en las secciones de abajo. Tu progreso está en la pestaña Progreso.</Hint>
+        <Hint id="profile" className="mt-6">Toca una sección para editarla.</Hint>
 
         {/* Secciones */}
         <div className="mt-5 border-t border-line/70">
@@ -100,17 +100,13 @@ export function ProfileScreen() {
           <Accordion icon="star" title="Entrenador" open={open === 'coach'} onToggle={() => toggle('coach')}
             summary={store.adjustment.active ? 'Hay ajustes activos para hoy' : l.level === 'unknown' ? 'Estado' : 'Sin ajustes'}><CoachSection /></Accordion>
           <Accordion icon="file" title="Privacidad y datos" open={open === 'data'} onToggle={() => toggle('data')} summary={`${routines.length} rutinas · ${sessions.length} sesiones · solo en este dispositivo`}>
-            <div className="bg-s1 rounded-2xl p-4 text-[13.5px] text-mute leading-relaxed space-y-2">
-              <p><b className="text-white">Tu expediente es solo tuyo.</b> No hay cuentas, ni servidores, ni análisis. Todo (incluidas fotos) vive en el almacenamiento de este iPhone y nunca se envía a nadie.</p>
-              <p>{routines.length} rutinas · {sessions.length} sesiones · {body.length} registros corporales · {wellness.length} días de recuperación · {activities.length} actividades.</p>
-            </div>
+            <div className="bg-s1 rounded-2xl p-4 text-[14px] text-mute leading-snug">Sin cuentas ni servidores. Todo queda en este iPhone. {routines.length} rutinas · {sessions.length} sesiones.</div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" size="md" onClick={doExport}><Icon name="download" size={17} /> Exportar</Button>
               <Button variant="secondary" size="md" onClick={() => file.current?.click()}><Icon name="upload" size={17} /> Importar</Button>
             </div>
             <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setPending(await readFileText(f)) }} />
-            <p className="text-[12px] text-dim leading-snug">La copia incluye tus datos y fotos. Guárdala en un lugar privado.</p>
-            <Button variant="danger" size="md" className="w-full" onClick={() => setReset(true)}><Icon name="trash" size={17} /> Eliminar todos mis datos</Button>
+                        <Button variant="danger" size="md" className="w-full" onClick={() => setReset(true)}><Icon name="trash" size={17} /> Eliminar todos mis datos</Button>
           </Accordion>
           <Accordion icon="list" title="Ajustes de la app" open={open === 'app'} onToggle={() => toggle('app')} summary={`${settings.unit === 'kg' ? 'Kilogramos' : 'Libras'} · sonido ${settings.sound ? 'sí' : 'no'}`}>
             <div>
@@ -120,7 +116,7 @@ export function ProfileScreen() {
                 <Button variant="secondary" size="md" className="flex-1" onClick={() => bg.current?.click()}>{settings.bgPhoto ? 'Cambiar foto' : 'Usar mi foto'}</Button>
                 {settings.bgPhoto && <Button variant="ghost" size="md" onClick={() => updateSettings({ bgPhoto: undefined })}>Automático</Button>}
               </div>
-              <p className="text-[12px] text-dim mt-2 leading-snug">Se guarda solo en este dispositivo.</p>
+              
             </div>
             <Seg<Settings['unit']> value={settings.unit} onChange={(v) => updateSettings({ unit: v })} options={[{ v: 'kg', l: 'Kilogramos' }, { v: 'lb', l: 'Libras' }]} />
             <div>
@@ -168,7 +164,7 @@ export function ProfileScreen() {
           <li><b>3.</b> Elige <b>«Añadir a pantalla de inicio»</b> y confirma.</li>
           <li><b>4.</b> Ábrela desde el icono: funciona a pantalla completa y <b>sin conexión</b>.</li>
         </ol>
-        <p className="text-[13px] text-mute mt-5 leading-relaxed">Exporta copias de vez en cuando.</p>
+        
       </Sheet>
     </div>
   )

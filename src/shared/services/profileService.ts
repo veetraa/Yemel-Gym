@@ -98,7 +98,7 @@ export function migrateLegacy(legacy: Record<string, unknown> | undefined): Prof
   const l = legacy ?? {}
   return {
     ...DEFAULT_PROFILE,
-    name: typeof l.name === 'string' ? l.name : '',
+    name: typeof l.name === 'string' ? l.name : DEFAULT_PROFILE.name,
     weeklyGoal: typeof l.weeklyGoal === 'number' ? l.weeklyGoal : DEFAULT_PROFILE.weeklyGoal,
     experience: l.experience === 'beginner' || l.experience === 'intermediate' || l.experience === 'advanced' ? l.experience : undefined,
     weightKg: typeof l.bodyWeight === 'number' ? l.bodyWeight : DEFAULT_PROFILE.weightKg,

@@ -9,7 +9,7 @@ import { useStore } from '../../../store'
 import { PHILOSOPHERS } from '../data/philosophers'
 import { QUOTES, THEMES } from '../data/quotes'
 import { PILLARS, REFLECTIONS } from '../data/reflections'
-import { entryPreview, entryTitle, journalStreak, philosopherById, quoteById, quoteOfDay, reflectionById, searchJournal, searchQuotes, suggestedReflection, suggestedTheme } from '../services/philosophyService'
+import { entryPreview, entryTitle, journalStreak, philosopherById, quoteById, quoteOfDay, reflectionById, searchJournal, searchQuotes, suggestedReflection } from '../services/philosophyService'
 import { usePhilosophy } from '../store'
 import type { PhiloTheme, Quote } from '../types'
 
@@ -19,7 +19,7 @@ export function QuoteCard({ q, big = false }: { q: Quote; big?: boolean }) {
   const fav = favorites.quotes.includes(q.id)
   return (
     <figure className="m-0">
-      <blockquote className={`m-0 text-white ${big ? 'display-q text-[40px]' : 'text-[17px] font-semibold leading-snug tracking-tight'}`}>«{q.text}»</blockquote>
+      <blockquote className={`m-0 text-white ${big ? 'display-q text-[30px]' : 'text-[17px] font-semibold leading-snug tracking-tight'}`}>«{q.text}»</blockquote>
       <figcaption className="mt-3 text-[13.5px] text-mute">{q.author}{q.work ? <span className="text-dim"> · {q.work}</span> : null}</figcaption>
       <div className="flex gap-2 mt-3">
         <button onClick={() => toggleFav('quotes', q.id)} aria-pressed={fav} aria-label={fav ? 'Quitar de favoritos' : 'Guardar en favoritos'} className={`h-9 px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1.5 ${fav ? 'bg-accent text-black' : 'bg-s2 text-mute'}`}><Icon name="heart" size={15} stroke={2.2} />{fav ? 'Favorita' : 'Guardar'}</button>
@@ -36,7 +36,6 @@ export function TodayPanel() {
   const { push, setSub } = useNav()
   const level = readiness(wellness).level
   const [offset, setOffset] = useState(0)
-  const theme = suggestedTheme(level)
   const q = quoteOfDay(new Date(), undefined, offset)
   const refl = suggestedReflection(new Date(), level)
   const streak = journalStreak(journal)
@@ -50,15 +49,14 @@ export function TodayPanel() {
         <div className="mt-9 bg-s1 rounded-2xl p-4">
           <Label>Reflexión sugerida · {refl.when.toLowerCase()}</Label>
           <div className="font-bold text-[18px] mt-1.5">{refl.title}</div>
-          <p className="text-[13.5px] text-mute leading-snug mt-1">{refl.intro}</p>
+          
           <Button className="w-full mt-4" onClick={() => push({ name: 'philo.reflection', id: refl.id })}>HACER LA REFLEXIÓN · {refl.minutes} MIN</Button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 mt-3">
           <button onClick={() => push({ name: 'philo.entry', id: `new:q:${q.id}` })} className="bg-s1 rounded-2xl p-4 text-left active:bg-s2"><Icon name="book" size={20} className="text-glow" /><div className="font-bold mt-2.5">Escribir en el diario</div><div className="text-[12.5px] text-mute mt-0.5">{streak > 0 ? `${streak} día${streak > 1 ? 's' : ''} seguido${streak > 1 ? 's' : ''}` : 'Empieza hoy'}</div></button>
-          <button onClick={() => setSub('philosophy', 'pillars')} className="bg-s1 rounded-2xl p-4 text-left active:bg-s2"><Icon name="column" size={20} className="text-glow" /><div className="font-bold mt-2.5">Pilares</div><div className="text-[12.5px] text-mute mt-0.5">Disciplina · Autocontrol · Resiliencia</div></button>
+          <button onClick={() => setSub('philosophy', 'pillars')} className="bg-s1 rounded-2xl p-4 text-left active:bg-s2"><Icon name="column" size={20} className="text-glow" /><div className="font-bold mt-2.5">Pilares</div><div className="text-[12.5px] text-mute mt-0.5">Disciplina y control</div></button>
         </div>
-        <p className="text-[12px] text-dim mt-6 leading-snug">Tema: {THEMES.find((t) => t.key === theme)?.label}</p>
       </div>
     </div>
   )

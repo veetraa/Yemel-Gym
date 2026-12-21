@@ -16,8 +16,8 @@ export function SetupGuide() {
   const left = steps.filter((s) => !s.done).length
   if (settings.setupDismissed || left === 0) return null
   return (
-    <section className="px-6 mt-7" aria-label="Primeros pasos">
-      <div className="bg-s1 rounded-[28px] p-5">
+    <section className="px-5 mt-7" aria-label="Primeros pasos">
+      <div className="bg-s1 rounded-[22px] p-5">
         <div className="flex items-center">
           <Label className="flex-1">Primeros pasos · {steps.length - left}/{steps.length}</Label>
           <button onClick={() => updateSettings({ setupDismissed: true })} className="text-[12px] font-semibold text-mute active:text-white">Omitir</button>

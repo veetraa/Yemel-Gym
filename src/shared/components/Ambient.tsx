@@ -1,51 +1,30 @@
 import type { Tab } from '../../nav'
 
-/**
- * Fondo atmosférico de la app: degradado azul acero con destello cálido, una masa oscura desenfocada
- * (como un atleta en movimiento), estelas de velocidad y grano de película. Todo es CSS/SVG local:
- * funciona sin conexión y sin imágenes externas. Cada sección tiene su propia paleta.
- */
+/** Fondo: negro profundo con un halo de color muy suave arriba, distinto por sección. Todo CSS, sin imágenes. */
 type Key = Tab | 'welcome'
-interface Pal { top: string; mid: string; bottom: string; bloom: string; at: string }
-
-const PAL: Record<Key, Pal> = {
-  home: { top: '#c3d3e4', mid: '#456482', bottom: '#0b141e', bloom: 'rgba(255,196,140,.62)', at: '18% 42%' },
-  gym: { top: '#9db9d1', mid: '#2c4a66', bottom: '#09121b', bloom: 'rgba(255,186,120,.55)', at: '24% 38%' },
-  progress: { top: '#a9b8c9', mid: '#34506a', bottom: '#09111a', bloom: 'rgba(170,210,255,.42)', at: '26% 40%' },
-  recovery: { top: '#9fc3c0', mid: '#2f5758', bottom: '#09141a', bloom: 'rgba(150,235,215,.4)', at: '22% 42%' },
-  philosophy: { top: '#d1c2a6', mid: '#625c54', bottom: '#0e0f12', bloom: 'rgba(255,226,166,.55)', at: '70% 30%' },
-  profile: { top: '#9aa9bb', mid: '#323d4e', bottom: '#0a0d12', bloom: 'rgba(210,225,255,.38)', at: '30% 36%' },
-  welcome: { top: '#cfdcea', mid: '#4a6a8c', bottom: '#070c12', bloom: 'rgba(255,200,146,.75)', at: '16% 50%' },
+const TINT: Record<Key, string> = {
+  home: 'rgba(76,195,255,.20)',
+  gym: 'rgba(76,150,255,.20)',
+  progress: 'rgba(150,130,255,.17)',
+  recovery: 'rgba(70,220,190,.16)',
+  philosophy: 'rgba(255,196,120,.15)',
+  profile: 'rgba(180,200,230,.12)',
+  welcome: 'rgba(76,195,255,.26)',
 }
 
-const GRAIN = "url(\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E\")"
-
-export function Ambient({ tab, photo, strong = false }: { tab: Key; photo?: string; strong?: boolean }) {
+export function Ambient({ tab, photo }: { tab: Key; photo?: string; strong?: boolean }) {
   return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none bg-[#05080c]">
+    <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none bg-bg">
       {photo ? (
-        <img src={photo} alt="" className="absolute inset-0 w-full h-full object-cover scale-110" style={{ filter: 'blur(3px) saturate(1.1) brightness(.85)' }} />
+        <>
+          <img src={photo} alt="" className="absolute inset-0 w-full h-full object-cover scale-110" style={{ filter: 'blur(6px) saturate(1.05)' }} />
+          <div className="absolute inset-0 bg-black/70" />
+        </>
       ) : (
-        (Object.keys(PAL) as Key[]).map((k) => (
-          <div key={k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: k === tab ? 1 : 0,
-            background: `radial-gradient(70% 36% at ${PAL[k].at}, ${PAL[k].bloom}, transparent 72%), linear-gradient(180deg, ${PAL[k].top} 0%, ${PAL[k].mid} 42%, ${PAL[k].bottom} 100%)` }} />
+        (Object.keys(TINT) as Key[]).map((k) => (
+          <div key={k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: k === tab ? 1 : 0, background: `radial-gradient(90% 38% at 50% -8%, ${TINT[k]}, transparent 72%)` }} />
         ))
       )}
-      {!photo && (
-        <>
-          {/* masa oscura desenfocada: atleta en movimiento */}
-          <div className="absolute" style={{ left: '34%', top: '8%', width: '78%', height: '62%', transform: 'rotate(-9deg)', filter: 'blur(26px)',
-            background: 'radial-gradient(48% 52% at 50% 42%, rgba(4,8,14,.82), rgba(4,8,14,.35) 55%, transparent 75%)' }} />
-          {/* estelas de velocidad */}
-          <div className="absolute" style={{ left: '-20%', top: '22%', width: '140%', height: '9%', transform: 'rotate(-14deg)', filter: 'blur(16px)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent)' }} />
-          <div className="absolute" style={{ left: '-10%', top: '44%', width: '120%', height: '6%', transform: 'rotate(-14deg)', filter: 'blur(14px)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent)' }} />
-        </>
-      )}
-      <div className="absolute inset-0" style={{ backgroundImage: GRAIN, opacity: 0.2, mixBlendMode: 'overlay' }} />
-      {/* velo para que el texto siempre se lea */}
-      <div className="absolute inset-0" style={{ background: strong
-        ? 'linear-gradient(180deg, rgba(5,8,12,.05) 0%, rgba(5,8,12,.2) 40%, rgba(5,8,12,.88) 100%)'
-        : 'linear-gradient(180deg, rgba(5,8,12,.34) 0%, rgba(5,8,12,.58) 50%, rgba(5,8,12,.88) 100%)' }} />
     </div>
   )
 }

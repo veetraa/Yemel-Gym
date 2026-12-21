@@ -85,20 +85,18 @@ export function HomeScreen() {
 
   return (
     <div className="scroll h-full pb-8">
-      <div className="pt-safe px-6 pt-3">
-        <div className="flex items-center justify-between"><Logo size={20} /><Label className="first-letter:uppercase !text-white/70">{formatDateLong()}</Label></div>
-        <h1 className="display text-[56px] mt-8 text-shadow-soft">
-          {greeting()}{profile.name.trim() ? <>,<br /><span className="text-white/70">{profile.name.trim()}</span></> : null}
-        </h1>
-        {t.slot && <p className="text-white/80 mt-3 text-[16px]">{TODAY_LABEL[t.slot.type]}{t.slot.label && t.slot.type !== 'rest' && t.slot.type !== 'recovery' ? ` · ${t.slot.label}` : ''}</p>}
+      <div className="pt-safe px-5 pt-3">
+        <div className="flex items-center justify-between"><Logo size={16} /><span className="text-[13px] text-dim first-letter:uppercase">{formatDateLong()}</span></div>
+        <h1 className="display text-[34px] mt-7">{greeting()}{profile.name.trim() ? `, ${profile.name.trim()}` : ''}</h1>
+        {t.slot && <span className="inline-block mt-2.5 text-[13px] font-semibold text-glow bg-glow/10 rounded-full px-3 py-1">{TODAY_LABEL[t.slot.type]}{t.slot.label && t.slot.type !== 'rest' && t.slot.type !== 'recovery' ? ` · ${t.slot.label}` : ''}</span>}
       </div>
 
       <SetupGuide />
 
-      <div className="px-6 mt-7 space-y-3">
+      <div className="px-5 mt-6 space-y-3">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="bg-s1 rounded-[28px] p-5">
-            <Label>Entrenamiento de hoy</Label>
+          <div className="rounded-[22px] p-5 bg-gradient-to-br from-[#16324a] to-s1 ring-1 ring-inset ring-glow/25">
+            <Label className="!text-glow/80">Entrenamiento de hoy</Label>
             {active ? (
               <><div className="display-b text-[32px] mt-2">{active.dayName}</div><div className="text-[13.5px] text-glow mt-1 font-semibold">Sesión en curso</div>
                 <Button className="w-full mt-4" onClick={() => go('gym', 'today')}>CONTINUAR</Button></>
@@ -110,7 +108,7 @@ export function HomeScreen() {
                 <Button variant="secondary" className="w-full mt-4" onClick={() => go('combat', 'overview')}>Ver combate</Button></>
             ) : gym ? (
               <><div className="text-[12.5px] text-mute font-semibold mt-2">{gym.label === 'Hoy' ? 'Hoy' : `Próximo · ${gym.label}`}</div>
-                <div className="display-b text-[32px] mt-0.5">{gym.day.name}</div>
+                <div className="display-b text-[28px] mt-0.5">{gym.day.name}</div>
                 <div className="text-[13.5px] text-mute mt-1">{gym.day.exercises.length} ejercicios · ~{estimateMinutes(gym.day)} min</div>
                 <div className="text-[13px] text-[#d8d8dc] mt-2.5 leading-snug"><b className="text-white">Objetivo:</b> {t.slot?.focus ?? 'Buena técnica, sin fallo.'}</div>
                 <Button className="w-full mt-4" onClick={() => { startWorkout(planRoutine, gym.day); go('gym', 'today') }}>INICIAR ENTRENAMIENTO</Button></>
@@ -144,7 +142,7 @@ export function HomeScreen() {
           <MiniStat label="Peso" value={weight !== undefined ? `${formatNumber(weight)}` : '—'} />
           <MiniStat label="Sin alcohol" value={coach.sobriety.alcohol ? `${daysClean(coach.sobriety.alcohol)} d` : '—'} />
         </div>
-        <button onClick={() => go('philosophy', 'today')} className="w-full text-left bg-s1 rounded-[28px] p-5 active:bg-s2">
+        <button onClick={() => go('philosophy', 'today')} className="w-full text-left bg-s1 rounded-[22px] p-5 active:bg-s2">
           <div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-full bg-s2 grid place-items-center text-glow"><Icon name="column" size={17} /></span><Label>Estoicismo</Label><span className="ml-auto text-[12px] font-semibold text-glow flex items-center gap-0.5">Abrir<Icon name="chev" size={14} /></span></div>
           <div className="text-[17px] font-semibold leading-snug tracking-tight mt-3.5">«{quote.text}»</div>
           <div className="text-[12.5px] text-mute mt-2">{quote.author}</div>
@@ -152,7 +150,7 @@ export function HomeScreen() {
       </div>
 
       {/* Recuperación: indicadores globales compartidos */}
-      <section className="px-6 mt-10">
+      <section className="px-5 mt-10">
         <Label>Recuperación</Label>
         {t.slot?.type === 'recovery' && !t.done && (
           <button onClick={() => push({ name: 'shared.mobility' })} className="mt-3 w-full flex items-center gap-3 bg-s1 rounded-2xl px-4 py-3.5 text-left active:bg-s2">
@@ -180,7 +178,7 @@ export function HomeScreen() {
       </section>
 
       {/* Progreso: resumen */}
-      <section className="px-6 mt-11">
+      <section className="px-5 mt-11">
         <div className="flex items-end justify-between"><Label>Esta semana</Label><button onClick={() => go('progress')} className="text-[12px] font-semibold text-glow">Ver progreso</button></div>
         <div className="mt-4 flex items-center gap-5">
           <Ring value={week.completed / Math.max(1, planned)} size={84} stroke={7}><div className="num text-2xl font-bold leading-none">{week.completed}<span className="text-mute text-base">/{planned}</span></div></Ring>

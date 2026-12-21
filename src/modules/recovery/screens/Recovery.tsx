@@ -39,7 +39,7 @@ export function RecommendationCard() {
   const rec = recommend(wellness.find((w) => w.id === dateKey()) ?? r.entry, r.level, consecutiveHardDays(sessions, activities))
   const dl = deloadStatus(ctx)
   return (
-    <div className={`rounded-[28px] p-5 ring-1 ring-inset ${TONE[rec.level]}`}>
+    <div className={`rounded-[22px] p-5 ring-1 ring-inset ${TONE[rec.level]}`}>
       <Label>Intensidad recomendada hoy</Label>
       <div className="display-b text-[30px] mt-2">{rec.title}</div>
       <p className="text-[15px] text-[#e4e4e8] leading-snug mt-2">{rec.text}</p>
@@ -52,7 +52,7 @@ export function RecommendationCard() {
 
 function TodayPanel() {
   return (
-    <div className="scroll h-full pb-10"><div className="px-6 pt-3 space-y-5">
+    <div className="scroll h-full pb-10"><div className="px-5 pt-3 space-y-5">
       <RecommendationCard />
       <div><Label>Registro de hoy</Label><div className="mt-3 space-y-4"><RecoverySection /></div></div>
     </div></div>
@@ -69,10 +69,10 @@ function HabitsPanel() {
   const trainedToday = sessions.some((s) => dateKey(new Date(s.endedAt)) === today)
   void profile
   return (
-    <div className="scroll h-full pb-10"><div className="px-6 pt-3 space-y-6">
-      <div className="bg-s1 rounded-[28px] p-5">
+    <div className="scroll h-full pb-10"><div className="px-5 pt-3 space-y-6">
+      <div className="bg-s1 rounded-[22px] p-5">
         <Label>Agua hoy</Label>
-        <div className="num display text-[48px] leading-none mt-2">{formatNumber(water / 1000, 2)}<span className="text-mute text-[18px]"> / {formatNumber(c.waterGoalMl / 1000, 1)} L</span></div>
+        <div className="num display text-[40px] leading-none mt-2">{formatNumber(water / 1000, 2)}<span className="text-mute text-[18px]"> / {formatNumber(c.waterGoalMl / 1000, 1)} L</span></div>
         <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-glow" style={{ width: `${Math.min(100, (water / c.waterGoalMl) * 100)}%` }} /></div>
         <div className="flex gap-2 mt-4">
           {[250, 500].map((ml) => <Button key={ml} size="sm" variant="secondary" onClick={() => c.addWater(ml)}>+{ml} ml</Button>)}
@@ -97,11 +97,11 @@ function SobrietyCard({ s }: { s: Substance }) {
   const [ago, setAgo] = useState('0')
   const days = daysClean(st)
   return (
-    <div className="bg-s1 rounded-[28px] p-5">
+    <div className="bg-s1 rounded-[22px] p-5">
       <Label>{SUBSTANCE_LABEL[s]} · días sin consumir</Label>
       {st ? (
         <>
-          <div className="num display text-[64px] leading-none mt-2">{days}</div>
+          <div className="num display text-[52px] leading-none mt-2">{days}</div>
           <div className="text-[13px] text-mute mt-1">Mejor racha {bestStreak(st)} · recaídas {st.lapses.length}</div>
           <p className="text-[14px] text-[#d8d8dc] leading-snug mt-3">{sobrietyMessage(days, st.lapses.length)}</p>
           <Button size="sm" variant="secondary" className="mt-4" onClick={() => setSheet('lapse')}>He consumido</Button>
@@ -125,8 +125,8 @@ function SobrietyCard({ s }: { s: Substance }) {
 function HealthPanel() {
   const c = useCoach()
   return (
-    <div className="scroll h-full pb-10"><div className="px-6 pt-3 space-y-6">
-      <div className="bg-s1 rounded-[28px] p-5 text-[15px] leading-snug space-y-2">
+    <div className="scroll h-full pb-10"><div className="px-5 pt-3 space-y-6">
+      <div className="bg-s1 rounded-[22px] p-5 text-[15px] leading-snug space-y-2">
         <p><b>La app no es médico.</b></p>
         <p className="text-[#d8d8dc]">Si algo de tu reconocimiento está fuera de rango, consúltalo con tu médico. Mientras, sin esfuerzos máximos ni fallo.</p>
       </div>

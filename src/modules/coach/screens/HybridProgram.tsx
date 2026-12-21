@@ -24,8 +24,8 @@ export function HybridBody() {
   const combat = plan.slots.filter((s) => s.type === 'combat').length
   const hard = plan.slots.filter((s) => isDemandingCombat(s)).length
   return (
-    <div className="scroll flex-1 px-6 pb-10">
-      <h2 className="display text-[40px] mt-1">Fuerza · potencia · combate</h2>
+    <div className="scroll flex-1 px-5 pb-10">
+      <h2 className="display text-[28px] mt-1">Fuerza, potencia y combate</h2>
 
       <div className="grid grid-cols-3 gap-3 mt-5">
         {[['Gimnasio', gym, profile.weeklyGoal], ['Combate', combat, profile.contactSessionsPerWeek ?? 0], ['Duros', hard, 1]].map(([l, n, t]) => (
