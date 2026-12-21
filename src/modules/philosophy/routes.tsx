@@ -7,12 +7,12 @@ import { FavoritesPanel, JournalPanel, PhilosophersPanel, PillarsPanel, QuotesPa
 
 const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'quotes', label: 'Frases' }, { key: 'journal', label: 'Diario' }]
 
-export function PhilosophyRoot() {
+export function PhilosophyRoot({ onBack }: { onBack?: () => void }) {
   const { sub, setSub } = useNav()
   const key = sub.philosophy ?? 'today'
   return (
     <div className="h-full flex flex-col">
-      <Header title="Estoicismo" large />
+      <Header title="Estoicismo" large onBack={onBack} />
       <SubTabs id="philo" items={SUBS} value={key} onChange={(k) => setSub('philosophy', k)} />
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">

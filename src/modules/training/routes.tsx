@@ -17,7 +17,6 @@ import { HistoryPanel } from './HistoryPanel'
 
 const SUBS = [
   { key: 'today', label: 'Hoy' },
-  { key: 'programs', label: 'Programas' },
   { key: 'routines', label: 'Rutinas' },
   { key: 'combat', label: 'Combate' },
 ]
@@ -29,7 +28,7 @@ export function TrainingRoot() {
   if (active) return <Workout />
   return (
     <div className="h-full flex flex-col">
-      <Header title="Training" large />
+      <Header title="Entrenar" large />
       <SubTabs id="training" items={SUBS} value={key} onChange={(k) => setSub('gym', k)} />
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">

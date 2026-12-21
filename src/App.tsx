@@ -11,6 +11,7 @@ import { TrainingRoot } from './modules/training/routes'
 import { renderCombatScreen } from './modules/combat/routes'
 import { PhilosophyRoot, renderPhilosophyScreen } from './modules/philosophy/routes'
 import { RecoveryScreen } from './modules/recovery/screens/Recovery'
+import { PoliceTab } from './modules/coach/screens/PoliceTab'
 import { PoliceProgram } from './modules/coach/screens/PoliceProgram'
 import { HybridProgram } from './modules/coach/screens/HybridProgram'
 import { ProgressScreen } from './modules/progress/screens/Progress'
@@ -21,21 +22,22 @@ import { MobilityScreen } from './shared/screens/Mobility'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Inicio', icon: 'home' },
-  { id: 'gym', label: 'Training', icon: 'gym' },
-  { id: 'progress', label: 'Progreso', icon: 'chart' },
-  { id: 'recovery', label: 'Recovery', icon: 'heart' },
-  { id: 'philosophy', label: 'Estoicismo', icon: 'column' },
+  { id: 'gym', label: 'Entrenar', icon: 'gym' },
+  { id: 'police', label: 'Policía', icon: 'trophy' },
   { id: 'profile', label: 'Perfil', icon: 'user' },
 ]
 
 /** Cada módulo renderiza solo sus rutas (prefijo `gym.`, `combat.`, `philo.`). */
-function renderScreen(s: Screen) {
+function renderScreen(s: Screen, pop: () => void) {
   if (s.name.startsWith('gym.')) return renderGymScreen(s)
   if (s.name.startsWith('combat.')) return renderCombatScreen(s)
   if (s.name.startsWith('philo.')) return renderPhilosophyScreen(s)
   switch (s.name) {
     case 'shared.week': return <WeekOverview />
     case 'shared.mobility': return <MobilityScreen />
+    case 'more.progress': return <ProgressScreen onBack={pop} />
+    case 'more.recovery': return <RecoveryScreen onBack={pop} />
+    case 'more.philosophy': return <PhilosophyRoot onBack={pop} />
     case 'coach.police': return <PoliceProgram />
     case 'coach.hybrid': return <HybridProgram />
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />
@@ -45,7 +47,7 @@ function renderScreen(s: Screen) {
 
 export default function App() {
   const { ready, active, toast, settings } = useStore()
-  const { tab, setTab, stack } = useNav()
+  const { tab, setTab, stack, pop } = useNav()
   const top = stack[stack.length - 1]
 
   useEffect(() => {
@@ -69,9 +71,7 @@ export default function App() {
           <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} className="absolute inset-0">
             {tab === 'home' && <HomeScreen />}
             {tab === 'gym' && <TrainingRoot />}
-            {tab === 'progress' && <ProgressScreen />}
-            {tab === 'recovery' && <RecoveryScreen />}
-            {tab === 'philosophy' && <PhilosophyRoot />}
+            {tab === 'police' && <PoliceTab />}
             {tab === 'profile' && <ProfileScreen />}
           </motion.div>
         </AnimatePresence>
@@ -81,7 +81,7 @@ export default function App() {
             <motion.div key={stack.length + top.name + ('id' in top ? top.id : '')} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 34, stiffness: 340 }} className="absolute inset-0 z-30 overflow-hidden bg-bg shadow-[-20px_0_40px_rgba(0,0,0,.5)]">
               <Ambient tab={tab} photo={settings.bgPhoto} />
-              <div className="relative h-full">{renderScreen(top)}</div>
+              <div className="relative h-full">{renderScreen(top, pop)}</div>
             </motion.div>
           )}
         </AnimatePresence>
