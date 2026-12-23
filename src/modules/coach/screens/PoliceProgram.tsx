@@ -1,5 +1,6 @@
 /** PROGRAMA A — Policía Nacional 2027: marcas oficiales, lo que falta y fases. */
 import { StopwatchSheet } from '../components/Stopwatch'
+import { IntervalSheet, PullupSheet } from '../components/Tools'
 import { useState } from 'react'
 import { Icon } from '../../../shared/components/Icon'
 import { Button, Header, Label, Ring, Row, Sheet } from '../../../shared/components/ui'
@@ -29,6 +30,14 @@ export function PoliceBody() {
   const toExam = weeksToExam(police)
   const [add, setAdd] = useState<PoliceTest | null>(null)
   const [timer, setTimer] = useState<PoliceTest | null>(null)
+  const [pull, setPull] = useState(false)
+  const [series, setSeries] = useState<string | null>(null)
+  const [sim, setSim] = useState<PoliceTest[]>([])
+  const open = (t: PoliceTest) => (t === 'pullups' ? setPull(true) : setTimer(t))
+  const launch = (t: PoliceTest) => { setSim([]); open(t) }
+  const nextSim = () => setSim((q) => { const r = q.slice(1); if (r[0]) setTimeout(() => open(r[0]), 350); return r })
+  const startSim = () => { const q: PoliceTest[] = ['agility', 'pullups', 'run1000']; setSim(q); open(q[0]) }
+  const SERIES_OF: Record<PoliceTest, string> = { run1000: 'run', agility: 'agility', pullups: 'pull' }
   const [more, setMore] = useState<'phases' | 'settings' | 'history' | null>(null)
   const [confirm, setConfirm] = useState(false)
   const toggle = (k: 'phases' | 'settings' | 'history') => setMore(more === k ? null : k)
@@ -48,6 +57,20 @@ export function PoliceBody() {
         </div>
       </div>
 
+      {/* Hoy */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button onClick={() => setSeries(SERIES_OF[s.priority ?? 'run1000'])} className="text-left bg-s1 rounded-[22px] p-4 active:bg-s2">
+          <Label className="!text-[10px]">Entrenar hoy</Label>
+          <div className="display-b text-[22px] mt-2 leading-[1.05]">Series de {testById(s.priority ?? 'run1000').short.toLowerCase()}</div>
+          <div className="text-[12px] text-mute mt-1">Con pitidos. Se guarda solo.</div>
+        </button>
+        <button onClick={startSim} className="text-left bg-s1 rounded-[22px] p-4 active:bg-s2">
+          <Label className="!text-[10px]">Simulacro</Label>
+          <div className="display-b text-[22px] mt-2 leading-[1.05]">Las 3 pruebas</div>
+          <div className="text-[12px] text-mute mt-1">Una detrás de otra. Se guardan solas.</div>
+        </button>
+      </div>
+
       {/* 2. Las 3 pruebas */}
       <div className="mt-4 space-y-3">
         {s.tests.map((t) => {
@@ -65,7 +88,7 @@ export function PoliceBody() {
                 <div><div className="text-dim text-[11.5px]">Tu meta</div><div className="font-semibold text-glow">{t.targetMark}</div></div>
               </div>
               <div className="flex gap-2 mt-3">
-                {t.test !== 'pullups' && <Button size="sm" className="flex-1" onClick={() => setTimer(t.test)}>Cronometrar</Button>}
+                <Button size="sm" className="flex-1" onClick={() => launch(t.test)}>{t.test === 'pullups' ? 'Contar' : 'Cronometrar'}</Button>
                 <Button size="sm" variant="secondary" className="flex-1" onClick={() => setAdd(t.test)}>Anotar marca</Button>
               </div>
             </div>
@@ -121,7 +144,9 @@ export function PoliceBody() {
       </div>
 
       <MarkSheet test={add} onClose={() => setAdd(null)} />
-      <StopwatchSheet open={timer !== null} test={timer ?? undefined} onClose={() => setTimer(null)} />
+      <StopwatchSheet open={timer !== null} test={timer ?? undefined} onClose={() => setTimer(null)} onSaved={sim.length ? nextSim : undefined} />
+      <PullupSheet open={pull} onClose={() => setPull(false)} onSaved={sim.length ? nextSim : undefined} />
+      <IntervalSheet open={series !== null} initial={series ?? 'run'} onClose={() => setSeries(null)} />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={`¿Pasar a la fase ${police.phase + 1}?`}>
         <p className="text-mute leading-relaxed">Solo si ya cumples lo de esta fase.</p>
         <div className="mt-5 flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setConfirm(false)}>Todavía no</Button><Button className="flex-1" onClick={() => { c.updatePolice({ phase: police.phase + 1 }); setConfirm(false) }}>Sí</Button></div>

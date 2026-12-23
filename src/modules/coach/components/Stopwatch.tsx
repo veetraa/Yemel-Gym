@@ -35,12 +35,12 @@ export function fmtClock(ms: number) {
 }
 
 /** Hoja de cronómetro. Con `test`, al parar ofrece guardar la marca con un toque. */
-export function StopwatchSheet({ open, test, onClose }: { open: boolean; test?: PoliceTest; onClose: () => void }) {
+export function StopwatchSheet({ open, test, onClose, onSaved }: { open: boolean; test?: PoliceTest; onClose: () => void; onSaved?: () => void }) {
   const sw = useStopwatch()
   const { addMark } = useCoach()
   const stopped = !sw.running && sw.ms > 0
   const value = test === 'run1000' ? Math.round(sw.ms / 1000) : Math.round(sw.ms / 100) / 10
-  const save = () => { if (!test) return; addMark({ test, value }); sw.reset(); onClose() }
+  const save = () => { if (!test) return; addMark({ test, value }); sw.reset(); onClose(); onSaved?.() }
   return (
     <Sheet open={open} onClose={onClose} title={test ? testById(test).name : 'Cronómetro'}>
       <div className="space-y-5 pb-3">
