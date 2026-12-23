@@ -6,6 +6,7 @@ import { useStore } from '../../../store'
 import { useCoach } from '../store'
 import { formatMark, pointsFor } from '../data/police'
 import { fmtClock } from './Stopwatch'
+import { keepGoing, requestClose } from '../services/intervalGuard'
 
 /** Contador de dominadas: un toque grande por repetición válida. */
 export function PullupSheet({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved?: () => void }) {
@@ -40,6 +41,7 @@ export function IntervalSheet({ open, onClose, initial = 'run' }: { open: boolea
   const [t0, setT0] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [finished, setFinished] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const last = useRef('')
   useEffect(() => { setP(PRESETS.find((x) => x.id === initial) ?? PRESETS[0]) }, [initial])
   useEffect(() => { if (t0 === null) return; const id = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(id) }, [t0])
@@ -62,16 +64,25 @@ export function IntervalSheet({ open, onClose, initial = 'run' }: { open: boolea
     const k = over ? 'end' : `${round}-${working}`
     if (k !== last.current) { last.current = k; beep(over ? 3 : working ? 2 : 1); haptic(30); if (over) setFinished(true) }
   }, [t0, over, round, working])
-  const reset = () => { setT0(null); setFinished(false); last.current = '' }
+  const reset = () => { setT0(null); setFinished(false); setConfirming(false); last.current = '' }
   const close = () => { reset(); onClose() }
+  // Tocar el fondo o deslizar no descarta una sesión empezada: pide confirmación
+  const askClose = () => { const r = requestClose({ started: t0 !== null, confirming }); if (r.closed) close(); else setConfirming(r.state.confirming) }
   const log = (rpe: number) => {
     addActivity({ ts: Date.now(), sport: `Policía · ${p.name}`, minutes: Math.max(1, Math.round(total / 60)), rpe, kind: 'other' })
     showToast('Sesión guardada'); close()
   }
   const step = (k: 'work' | 'rest' | 'rounds', d: number) => setP((x) => ({ ...x, [k]: Math.max(k === 'rounds' ? 1 : 5, x[k] + d * (k === 'rounds' ? 1 : 5)) }))
   return (
-    <Sheet open={open} onClose={close} title="Series">
+    <Sheet open={open} onClose={askClose} title="Series">
       <div className="space-y-4 pb-3">
+        {confirming && (
+          <div className="bg-s2 rounded-2xl p-4">
+            <div className="font-semibold text-[15px]">¿Salir sin guardar?</div>
+            <p className="text-[13.5px] text-mute mt-1">La sesión se descartará.</p>
+            <div className="flex gap-2 mt-3"><Button className="flex-1" onClick={() => setConfirming(keepGoing({ started: true, confirming }).confirming)}>Seguir</Button><Button variant="secondary" className="flex-1" onClick={close}>Descartar</Button></div>
+          </div>
+        )}
         {t0 === null ? (
           <>
             <div className="flex gap-2">{PRESETS.map((x) => <button key={x.id} onClick={() => setP(x)} className={`flex-1 h-10 rounded-xl text-[13px] font-semibold ${p.id === x.id ? 'bg-white text-black' : 'bg-s2'}`}>{x.name.replace('Series de ', '')}</button>)}</div>
