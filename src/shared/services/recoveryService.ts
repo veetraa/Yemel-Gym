@@ -141,3 +141,10 @@ export const MOBILITY_ROUTINE: Drill[] = [
 export const MOBILITY_MINUTES = Math.round(MOBILITY_ROUTINE.reduce((a, d) => a + d.seconds, 0) / 60)
 /** Esfuerzo asignado a una sesión de movilidad (muy suave) */
 export const RECOVERY_RPE = 2
+
+/** Registro de bienestar del día anterior real (con datos de verdad), o undefined. Nunca devuelve uno más antiguo. */
+export function yesterdayEntry(wellness: Wellness[], now = new Date()): Wellness | undefined {
+  const y = new Date(now); y.setDate(y.getDate() - 1)
+  const id = dateKey(y)
+  return wellness.find((w) => w.id === id && (w.sleepHours !== undefined || w.energy !== undefined || w.soreness !== undefined))
+}
