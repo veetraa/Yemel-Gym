@@ -23,16 +23,25 @@ import { formatMark } from '../../coach/data/police'
 import { consecutiveHardDays } from '../../../shared/services/fatigueService'
 import { recommend } from '../../../shared/services/safetyService'
 import { WEEKDAYS } from '../../../shared/lib/utils'
+import { StopwatchSheet, useStopwatch, fmtClock } from '../../coach/components/Stopwatch'
 import type { SlotType } from '../../../types'
 
 const DAY = 86400000
 const TODAY_LABEL: Record<SlotType, string> = { gym: 'Gimnasio', combat: 'Combate', recovery: 'Recuperación activa', rest: 'Descanso' }
 
 export function HomeScreen() {
-  const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast } = useStore()
+  const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast, saveWellness } = useStore()
   const coach = useCoach()
   const { go } = useNav()
   const [checkin, setCheckin] = useState(false)
+  const [timer, setTimer] = useState(false)
+  const sw = useStopwatch()
+  const water = coach.habits.find((h) => h.id === dateKey())?.waterMl ?? 0
+  const weekStart = startOfWeek()
+  const doneWeek = sessions.filter((x) => x.endedAt >= weekStart).length
+  const plannedWeek = plan.slots.filter((x) => x.type === 'gym').length
+  const yesterday = wellness.find((w) => w.id !== dateKey())
+  const hasToday = wellness.some((w) => w.id === dateKey() && (w.sleepHours !== undefined || w.energy !== undefined))
   const t = todayPlan(ctx)
   const gym = nextGym(ctx)
   const r = readiness(wellness)
@@ -104,11 +113,35 @@ export function HomeScreen() {
         )}
 
         <div className="grid grid-cols-2 gap-3">
+          <div className="bg-s1 rounded-3xl p-4">
+            <Label className="!text-[10px]">Agua</Label>
+            <div className="display-b text-[26px] mt-3">{(water / 1000).toFixed(2).replace(/0$/, '')} L</div>
+            <div className="h-1.5 rounded-full bg-s3 mt-2 overflow-hidden"><div className="h-full bg-glow" style={{ width: `${Math.min(100, water / coach.waterGoalMl * 100)}%` }} /></div>
+            <div className="flex gap-1.5 mt-3"><button className="flex-1 h-9 rounded-xl bg-s2 text-[13px] font-semibold active:bg-s3" onClick={() => coach.addWater(250)}>+250</button><button className="flex-1 h-9 rounded-xl bg-s2 text-[13px] font-semibold active:bg-s3" onClick={() => coach.addWater(500)}>+500</button></div>
+          </div>
+          <button onClick={() => setTimer(true)} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+            <Label className="!text-[10px]">Cronómetro</Label>
+            <div className="display-b text-[26px] mt-3 tabular-nums">{fmtClock(sw.ms).slice(0, -3)}</div>
+            <div className="text-[12px] text-mute mt-1">{sw.running ? 'En marcha' : 'Toca para abrir'}</div>
+          </button>
+          <div className="bg-s1 rounded-3xl p-4">
+            <Label className="!text-[10px]">Semana</Label>
+            <div className="display-b text-[26px] mt-3">{doneWeek}/{plannedWeek}</div>
+            <div className="text-[12px] text-mute mt-1">sesiones hechas (automático)</div>
+          </div>
+          {!hasToday && yesterday ? (
+            <button onClick={() => { saveWellness({ ...yesterday, id: dateKey(), symptoms: undefined }); showToast('Guardado igual que ayer') }} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
+              <Label className="!text-[10px]">Check-in</Label>
+              <div className="display-b text-[22px] mt-3 leading-[1.05]">Igual que ayer</div>
+              <div className="text-[12px] text-mute mt-1">Un toque. Cambia lo que no sea así.</div>
+            </button>
+          ) : (
           <button onClick={() => setCheckin(true)} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Recuperación</Label>
             <div className="display-b text-[26px] mt-3">{rec.level === 'unknown' ? 'Sin registro' : rec.title}</div>
             <div className="text-[12px] text-mute mt-1">{r.level === 'unknown' ? 'Registra sueño y energía' : `Nivel ${r.level === 'good' ? 'bueno' : r.level === 'moderate' ? 'medio' : 'bajo'}`}</div>
           </button>
+          )}
           <button onClick={() => go('police')} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Próximo objetivo</Label>
             <div className="display-b text-[26px] mt-3 leading-[1]">{next ? next.title : 'Mide tus pruebas'}</div>
@@ -122,6 +155,7 @@ export function HomeScreen() {
         </button>
       </div>
 
+      <StopwatchSheet open={timer} onClose={() => setTimer(false)} />
       <Sheet open={checkin} onClose={() => setCheckin(false)} title="Cómo te sientes hoy"><div className="space-y-5 pb-4"><RecoverySection /></div></Sheet>
     </div>
   )

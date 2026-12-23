@@ -1,4 +1,5 @@
 /** PROGRAMA A — Policía Nacional 2027: marcas oficiales, lo que falta y fases. */
+import { StopwatchSheet } from '../components/Stopwatch'
 import { useState } from 'react'
 import { Icon } from '../../../shared/components/Icon'
 import { Button, Header, Label, Ring, Row, Sheet } from '../../../shared/components/ui'
@@ -27,6 +28,7 @@ export function PoliceBody() {
   const pp = phaseProgress(police)
   const toExam = weeksToExam(police)
   const [add, setAdd] = useState<PoliceTest | null>(null)
+  const [timer, setTimer] = useState<PoliceTest | null>(null)
   const [more, setMore] = useState<'phases' | 'settings' | 'history' | null>(null)
   const [confirm, setConfirm] = useState(false)
   const toggle = (k: 'phases' | 'settings' | 'history') => setMore(more === k ? null : k)
@@ -62,7 +64,10 @@ export function PoliceBody() {
                 <div><div className="text-dim text-[11.5px]">Mínimo</div><div className="font-semibold">{formatMark(t.test, markForPoints(t.test, 1))}</div></div>
                 <div><div className="text-dim text-[11.5px]">Tu meta</div><div className="font-semibold text-glow">{t.targetMark}</div></div>
               </div>
-              <Button size="sm" variant="secondary" className="w-full mt-3" onClick={() => setAdd(t.test)}>Anotar marca</Button>
+              <div className="flex gap-2 mt-3">
+                {t.test !== 'pullups' && <Button size="sm" className="flex-1" onClick={() => setTimer(t.test)}>Cronometrar</Button>}
+                <Button size="sm" variant="secondary" className="flex-1" onClick={() => setAdd(t.test)}>Anotar marca</Button>
+              </div>
             </div>
           )
         })}
@@ -116,6 +121,7 @@ export function PoliceBody() {
       </div>
 
       <MarkSheet test={add} onClose={() => setAdd(null)} />
+      <StopwatchSheet open={timer !== null} test={timer ?? undefined} onClose={() => setTimer(null)} />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={`¿Pasar a la fase ${police.phase + 1}?`}>
         <p className="text-mute leading-relaxed">Solo si ya cumples lo de esta fase.</p>
         <div className="mt-5 flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setConfirm(false)}>Todavía no</Button><Button className="flex-1" onClick={() => { c.updatePolice({ phase: police.phase + 1 }); setConfirm(false) }}>Sí</Button></div>
