@@ -23,7 +23,7 @@ import { formatMark } from '../../coach/data/police'
 import { consecutiveHardDays } from '../../../shared/services/fatigueService'
 import { recommend } from '../../../shared/services/safetyService'
 import { WEEKDAYS } from '../../../shared/lib/utils'
-import { StopwatchSheet, useStopwatch, fmtClock } from '../../coach/components/Stopwatch'
+import { StopwatchSheet, StopwatchWidget } from '../../coach/components/Stopwatch'
 import type { SlotType } from '../../../types'
 
 const DAY = 86400000
@@ -35,7 +35,6 @@ export function HomeScreen() {
   const { go } = useNav()
   const [checkin, setCheckin] = useState(false)
   const [timer, setTimer] = useState(false)
-  const sw = useStopwatch()
   const water = coach.habits.find((h) => h.id === dateKey())?.waterMl ?? 0
   const weekStart = startOfWeek()
   const doneWeek = sessions.filter((x) => x.endedAt >= weekStart).length
@@ -121,8 +120,7 @@ export function HomeScreen() {
           </div>
           <button onClick={() => setTimer(true)} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Cronómetro</Label>
-            <div className="display-b text-[26px] mt-3 tabular-nums">{fmtClock(sw.ms).slice(0, -3)}</div>
-            <div className="text-[12px] text-mute mt-1">{sw.running ? 'En marcha' : 'Toca para abrir'}</div>
+            <StopwatchWidget />
           </button>
           <div className="bg-s1 rounded-3xl p-4">
             <Label className="!text-[10px]">Semana</Label>
