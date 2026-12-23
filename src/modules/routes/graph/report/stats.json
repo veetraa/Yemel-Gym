@@ -6,8 +6,8 @@
   "airportLineBufferM": 30
  },
  "size": {
-  "graphJsonKB": 389.1,
-  "graphGzipKB": 106.1
+  "graphJsonKB": 385.5,
+  "graphGzipKB": 105
  },
  "m": {
   "totalHighway": 479516.3697963285,
@@ -19,8 +19,9 @@
   "parkingOrDriveway": 8649.750050670704,
   "military": 11291.870677599005,
   "airport": 859.4440669123487,
-  "border": 16949.858533135823,
-  "disconnected": 12632.493255412859
+  "port": 5220.794507619452,
+  "border": 16750.5206938552,
+  "disconnected": 12519.12824162235
  },
  "byClassAfterTags": {
   "street": 153120.62369012533,
@@ -31,20 +32,20 @@
  },
  "byClassFinal": {
   "street": 148455.6129574348,
-  "main": 18369.853296164398,
-  "service": 47506.74248739376,
-  "pedestrian": 58508.5753182147,
+  "main": 18369.8532961644,
+  "service": 43124.48367053533,
+  "pedestrian": 57982.74248052483,
   "track": 8812.035885159725
  },
  "bySurfaceFinal": {
-  "paved": 175163.2052335081,
-  "unknown": 98056.75773255991,
+  "paved": 171548.8691088387,
+  "unknown": 96763.0022026811,
   "unpaved": 8432.856978299515
  },
  "byLitFinal": {
   "yes": 146244.0157580782,
   "no": 3368.1760092845348,
-  "unknown": 132040.62817700423
+  "unknown": 127132.53652245589
  },
  "borderSensitivity": [
   {
@@ -53,31 +54,31 @@
   },
   {
    "marginM": 25,
-   "removedKm": 5.299093841811382
+   "removedKm": 5.2391608372644285
   },
   {
    "marginM": 50,
-   "removedKm": 10.101936538217943
+   "removedKm": 9.945510102543205
   },
   {
    "marginM": 75,
-   "removedKm": 13.836750743971297
+   "removedKm": 13.637412904690667
   },
   {
    "marginM": 100,
-   "removedKm": 16.949858533135824
+   "removedKm": 16.7505206938552
   },
   {
    "marginM": 150,
-   "removedKm": 23.642899383287975
+   "removedKm": 23.160088601933285
   },
   {
    "marginM": 200,
-   "removedKm": 31.80898503166524
+   "removedKm": 31.322168276206753
   },
   {
    "marginM": 300,
-   "removedKm": 45.52356682659643
+   "removedKm": 45.03675007113793
   }
  ],
  "bufferSensitivity": {
@@ -86,8 +87,8 @@
  },
  "components": {
   "kept": {
-   "km": 281.65281994436714,
-   "edges": 6921
+   "km": 276.74472828981874,
+   "edges": 6858
   },
   "isolated": [
    {
@@ -211,14 +212,6 @@
     ]
    },
    {
-    "km": 0.17058247720889969,
-    "edges": 1,
-    "centre": [
-     35.29283638999999,
-     -2.9295578200000003
-    ]
-   },
-   {
     "km": 0.11300642154749173,
     "edges": 1,
     "centre": [
@@ -280,6 +273,14 @@
     "centre": [
      35.288815299999996,
      -2.949783925
+    ]
+   },
+   {
+    "km": 0.057217463418388445,
+    "edges": 1,
+    "centre": [
+     35.2929539,
+     -2.9297228999999994
     ]
    },
    {
@@ -551,6 +552,13 @@
    "vertices": 139
   },
   {
+   "kind": "port",
+   "id": 301904726,
+   "name": "Puerto de Mercancias de Melilla",
+   "detail": "recinto portuario (decisión del usuario: excluido)",
+   "vertices": 17
+  },
+  {
    "kind": "military",
    "id": 304261705,
    "name": "Acuartelamiento \"Capitán Arenas\"",
@@ -637,30 +645,24 @@
   }
  ],
  "counts": {
-  "nodes": 4879,
-  "edges": 6921,
-  "ways": 3165
+  "nodes": 4833,
+  "edges": 6858,
+  "ways": 3132
  },
- "serviceKm": 47.506742487393765,
+ "serviceKm": 43.12448367053533,
  "missingSegments": 0,
  "review": [
   {
    "id": 301904726,
    "name": "Puerto de Mercancias de Melilla",
    "what": "Recinto portuario (landuse=commercial); OSM no indica acceso restringido",
-   "keptKm": 3.8386648518937494
+   "keptKm": 0
   },
   {
    "id": 31574100,
    "name": "Puerto Noray",
    "what": "Recinto portuario (landuse=commercial); OSM no indica acceso restringido",
    "keptKm": 0
-  },
-  {
-   "id": 0,
-   "name": "Carretera del Dique Sur",
-   "what": "Vía de dique o muelle",
-   "keptKm": 0.2874789161778549
   }
  ]
 }

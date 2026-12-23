@@ -4,7 +4,7 @@
  *
  *   node src/modules/routes/graph/cli.mjs            usa la caché y descarga solo lo que falte
  *   node src/modules/routes/graph/cli.mjs --offline  falla si falta algo en la caché (reproducible)
- *   node src/modules/routes/graph/cli.mjs --margin=100   margen fronterizo en metros (propuesto: 100)
+ *   node src/modules/routes/graph/cli.mjs --margin=100   margen fronterizo en metros (confirmado: 100)
  *   node src/modules/routes/graph/cli.mjs --buffer=10    margen alrededor de recintos militares y aeropuerto (m)
  *   node src/modules/routes/graph/cli.mjs --dry          calcula e imprime sin escribir archivos
  *

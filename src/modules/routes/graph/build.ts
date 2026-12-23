@@ -17,9 +17,9 @@ export interface BuildOptions {
 }
 export const DEFAULT_OPTIONS = { borderMarginM: 100, polygonBufferM: 5, airportLineBufferM: 30, sampleStepM: 10 } as const
 
-export type Zone = { kind: 'military' | 'airport'; id: number; name?: string; detail?: string; ring: LL[] }
+export type Zone = { kind: 'military' | 'airport' | 'port'; id: number; name?: string; detail?: string; ring: LL[] }
 type ZoneX = Zone & { box: BBox; box0: BBox }
-export type SegReason = 'outside' | 'military' | 'airport' | 'border'
+export type SegReason = 'outside' | 'military' | 'airport' | 'port' | 'border'
 
 export interface Stats {
   /** metros por etapa */
@@ -49,6 +49,10 @@ export interface BuildResult {
   isolated: { a: LL; b: LL }[]
 }
 
+/** Recinto del puerto de mercancías. OSM no dice que su acceso esté restringido: se excluye por decisión expresa del usuario */
+const PORT_NAME = /^puerto de mercanc/i
+/** Viales del dique del puerto (se excluyen con el puerto) */
+const PORT_ROAD = /dique/i
 const REL_ROLES = new Set(['outer', ''])
 const ll = (d: OsmData, id: number): LL | undefined => d.nodes.get(id)
 const ringLL = (d: OsmData, ids: number[]): LL[] => ids.map((i) => ll(d, i)).filter((p): p is LL => !!p)
@@ -81,6 +85,7 @@ export function buildGraph(d: OsmData, o: BuildOptions): BuildResult {
     const t = w.tags
     if (closed && (t.landuse === 'military' || t.military)) zones.push({ kind: 'military', id: w.id, name: t.name, detail: [t.landuse, t.military].filter(Boolean).join('/'), ring: ringLL(d, w.refs) })
     else if (closed && ['aerodrome', 'apron', 'terminal', 'hangar', 'helipad'].includes(t.aeroway)) zones.push({ kind: 'airport', id: w.id, name: t.name, detail: t.aeroway, ring: ringLL(d, w.refs) })
+    else if (closed && t.landuse === 'commercial' && PORT_NAME.test(t.name ?? '')) zones.push({ kind: 'port', id: w.id, name: t.name, detail: 'recinto portuario (decisión del usuario: excluido)', ring: ringLL(d, w.refs) })
     else if (['runway', 'taxiway', 'stopway'].includes(t.aeroway)) lines.push({ id: w.id, kind: t.aeroway, line: ringLL(d, w.refs) })
   }
   for (const r of [...d.relations.values()].sort((a, b) => a.id - b.id)) {
@@ -104,7 +109,7 @@ export function buildGraph(d: OsmData, o: BuildOptions): BuildResult {
   const muniBox = ringBBox(muni[0])
 
   // ── Segmentos ──
-  const M: Record<string, number> = { totalHighway: 0, outside: 0, notRunnableType: 0, area: 0, access: 0, footNo: 0, parkingOrDriveway: 0, military: 0, airport: 0, border: 0, disconnected: 0 }
+  const M: Record<string, number> = { totalHighway: 0, outside: 0, notRunnableType: 0, area: 0, access: 0, footNo: 0, parkingOrDriveway: 0, military: 0, airport: 0, port: 0, border: 0, disconnected: 0 }
   const tagReasonKey: Record<WayReason, string> = { 'not-runnable-type': 'notRunnableType', area: 'area', access: 'access', 'foot-no': 'footNo', 'parking-or-driveway': 'parkingOrDriveway' }
   const byClassAfterTags: Record<string, number> = {}
   const removed: BuildResult['removed'] = []
@@ -135,6 +140,7 @@ export function buildGraph(d: OsmData, o: BuildOptions): BuildResult {
       if (pts.some((p) => inZone(p, 'military', 0))) militaryExact += len
       if (pts.some((p) => inZone(p, 'military', o.polygonBufferM))) { drop('military', 'military'); continue }
       if (pts.some((p) => inZone(p, 'airport', o.polygonBufferM) || nearAirportLine(p))) { drop('airport', 'airport'); continue }
+      if (PORT_ROAD.test(w.tags.name ?? '') || pts.some((p) => inZone(p, 'port', o.polygonBufferM))) { drop('port', 'port'); continue }
       // 4) margen fronterizo
       const minBorder = Math.min(...pts.map((p) => Math.min(...border.map((b) => distToPolylineM(p, b)))))
       survivors.push({ len, minBorder })
@@ -218,7 +224,7 @@ export function buildGraph(d: OsmData, o: BuildOptions): BuildResult {
       name: 'Open Database License (ODbL) 1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: '© OpenStreetMap contributors',
       notice: 'Base de datos derivada de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright). Si la modificas o la redistribuyes, debes mantener la atribución y compartirla bajo la misma licencia.',
     },
-    rules: { version: RULES_VERSION, borderMarginM: o.borderMarginM, borderMarginStatus: 'proposed-pending-review', polygonBufferM: o.polygonBufferM, airportLineBufferM: o.airportLineBufferM, sampleStepM: o.sampleStepM },
+    rules: { version: RULES_VERSION, borderMarginM: o.borderMarginM, borderMarginStatus: 'confirmed', polygonBufferM: o.polygonBufferM, airportLineBufferM: o.airportLineBufferM, sampleStepM: o.sampleStepM },
     safety: 'unverified',
     units: { coords: `enteros de 1/${COORD_SCALE} de grado (lat, lon)`, length: 'decímetros' },
     counts: { nodes: nodeIds.length, edges: kept.length, lengthKm: Math.round(lengthKm * 10) / 10 },

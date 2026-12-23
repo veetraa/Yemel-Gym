@@ -21,12 +21,12 @@ Red de calles y caminos de Melilla para generar rutas de carrera. Es un **dato d
 | Aparcamientos y garajes | `service` = `parking_aisle`, `driveway`, `drive-through`, `emergency_access` |
 | Recintos militares | Cualquier tramo con un punto dentro de un polígono `landuse=military` o `military=*`, **tenga o no etiquetas de acceso**, más 5 m de margen |
 | Aeropuerto | Polígono `aeroway=aerodrome` (relación) y áreas `apron/terminal/hangar/helipad`, +5 m; y 30 m alrededor de pistas y calles de rodaje |
-| Frontera | A menos de `borderMarginM` de la frontera terrestre (OSM `admin_level=2`). **Propuesto: 100 m, pendiente de revisión** |
+| Frontera | A menos de `borderMarginM` de la frontera terrestre (OSM `admin_level=2`). **100 m, confirmado** |
+| Puerto | Recinto `Puerto de Mercancías de Melilla` (+5 m) y viales de dique (`Carretera del Dique Sur`). OSM no dice que su acceso esté restringido: se excluye por decisión expresa |
 | Aislamiento | Solo se conserva la componente conexa mayor; el resto se informa en `report/stats.json` |
 
 Las vías de **servicio** (`service`) se conservan con `class = service` para que el futuro generador las penalice.
 
-Fuera del grafo y sin excluir (solo informado en `report/stats.json → review`): el recinto del puerto de mercancías y calles de dique, porque OSM no dice que su acceso esté restringido.
 
 ## Formato (`codec.ts`)
 `public/data/melilla/graph.json`: `meta`, `n` (nodos lat,lon ×1e5), `e` (7 enteros por arista: from, to, longitud en dm, clase, superficie, iluminación, flags), `w` (id de la vía OSM), `g` (geometría intermedia en deltas). Códigos de clase/superficie/iluminación en `meta.classes/surfaces/lit`. **Sin desnivel**: OSM casi no lo trae.
