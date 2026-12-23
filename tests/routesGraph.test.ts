@@ -84,6 +84,7 @@ const col = (x: number, y0: number, y1: number, step = 1): [number, number][] =>
 
 const MIL = { x0: -10, x1: -6, y0: -9, y1: -5 }
 const AIR = { x0: -10, x1: -6, y0: 5, y1: 9 }
+const PORT = { x0: 4, x1: 8, y0: -9, y1: -5 }
 const box = (b: typeof MIL): [number, number][] => [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1], [b.x0, b.y0]]
 const inBox = (p: LL, b: typeof MIL) => p[1] > LON0 + b.x0 * D && p[1] < LON0 + b.x1 * D && p[0] > LAT0 + b.y0 * D && p[0] < LAT0 + b.y1 * D
 
@@ -96,6 +97,7 @@ function fixture() {
   const rel = `<relation id="1">${tagsXml({ boundary: 'administrative', admin_level: '8', name: 'Melilla' })}${members.map((w) => `<member type="way" ref="${w}" role="outer"/>`).join('')}</relation>`
   way(box(MIL), { landuse: 'military', name: 'Cuartel de prueba' })
   way(box(AIR), { aeroway: 'aerodrome' })
+  way(box(PORT), { landuse: 'commercial', name: 'Puerto de Mercancias de Prueba' })
   const ids: Record<string, number> = {}
   // red principal que se cruza en (0,0)
   ids.main = way(row(0, -11, 9), { highway: 'residential', surface: 'asphalt', lit: 'yes' })
@@ -107,6 +109,8 @@ function fixture() {
   way(col(0, -7, -4), { highway: 'residential' })
   ids.inAirport = way(row(7, -9.5, 0, 0.5), { highway: 'residential' })
   way(col(0, 4, 7), { highway: 'residential' })
+  ids.inPort = way(row(-7, 0, 8.5, 0.5), { highway: 'service' }) // sale de la red y entra en el puerto
+  ids.dike = way(col(5, -4, 0), { highway: 'service', name: 'Carretera del Dique Norte' })
   // calles que deben desaparecer por etiquetas (todas colgadas de la columna x=0 para que, si entraran, estarían conectadas)
   ids.private = way(row(2, -4, 0), { highway: 'residential', access: 'private' })
   ids.footNo = way(row(3, -4, 0), { highway: 'tertiary', foot: 'no' })
@@ -145,6 +149,12 @@ describe('pipeline de exclusiones (datos sintéticos)', () => {
       }
     }
   })
+  it('excluye el puerto (recinto y viales de dique) aunque OSM no lo marque como restringido', () => {
+    expect(r.stats.m.port).toBeGreaterThan(0)
+    expect(ways.has(ids.inPort)).toBe(true) // la parte exterior se conserva
+    expect(ways.has(ids.dike)).toBe(false)
+    for (let i = 0; i < r.graph.w.length; i++) if (r.graph.w[i] === ids.inPort) for (const p of edgeCoords(r.graph, i)) expect(inBox(p, PORT)).toBe(false)
+  })
   it('excluye lo que queda fuera del municipio', () => {
     expect(ways.has(ids.outside)).toBe(false)
     expect(r.stats.m.outside).toBeGreaterThan(0)
@@ -174,7 +184,7 @@ describe('pipeline de exclusiones (datos sintéticos)', () => {
   it('la suma de etapas cuadra con la longitud total', () => {
     const m = r.stats.m
     let kept = 0; for (let i = 0; i < edgeCount(r.graph); i++) kept += r.graph.e[i * STRIDE + 2] / 10
-    const sum = m.outside + m.notRunnableType + m.area + m.access + m.footNo + m.parkingOrDriveway + m.military + m.airport + m.border + m.disconnected + kept
+    const sum = m.outside + m.notRunnableType + m.area + m.access + m.footNo + m.parkingOrDriveway + m.military + m.airport + m.port + m.border + m.disconnected + kept
     expect(Math.abs(sum - m.totalHighway)).toBeLessThan(Math.max(5, m.totalHighway * 0.001))
   })
   it('es determinista', () => {
@@ -182,7 +192,7 @@ describe('pipeline de exclusiones (datos sintéticos)', () => {
   })
   it('no marca nada como verificado ni seguro', () => {
     expect(r.graph.meta.safety).toBe('unverified')
-    expect(r.graph.meta.rules.borderMarginStatus).toBe('proposed-pending-review')
+    expect(r.graph.meta.rules.borderMarginStatus).toBe('confirmed')
     expect(JSON.stringify(Object.keys(r.graph)).toLowerCase()).not.toMatch(/verif|safe/)
   })
 })
@@ -210,7 +220,8 @@ describe.skipIf(!have)('grafo real de Melilla', () => {
     expect(g.meta.extractedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(g.meta.source.api).toMatch(/api\.openstreetmap\.org/)
     expect(g.meta.safety).toBe('unverified')
-    expect(g.meta.rules.borderMarginStatus).toBe('proposed-pending-review')
+    expect(g.meta.rules.borderMarginStatus).toBe('confirmed')
+    expect(g.meta.rules.borderMarginM).toBe(100)
   })
   it('estructura coherente', () => {
     expect(g.e.length % STRIDE).toBe(0)
@@ -245,6 +256,7 @@ describe.skipIf(!have)('grafo real de Melilla', () => {
     const zones = ex.zones
     expect(zones.filter((z) => z.kind === 'military').length).toBeGreaterThanOrEqual(10)
     expect(zones.some((z) => z.kind === 'airport')).toBe(true)
+    expect(zones.some((z) => z.kind === 'port' && /Puerto de Mercanc/i.test((z as { name?: string }).name ?? ''))).toBe(true)
     for (const pts of pointsOf()) for (const p of pts) for (const z of zones) expect(pointInRing(p, z.ring), `${z.kind} ${JSON.stringify(p)}`).toBe(false)
   })
   it('nada a menos del margen fronterizo (tolerancia 2 m por redondeo)', () => {
