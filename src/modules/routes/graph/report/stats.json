@@ -1,0 +1,666 @@
+{
+ "extractedAt": "2026-12-23",
+ "options": {
+  "borderMarginM": 100,
+  "polygonBufferM": 5,
+  "airportLineBufferM": 30
+ },
+ "size": {
+  "graphJsonKB": 389.1,
+  "graphGzipKB": 106.1
+ },
+ "m": {
+  "totalHighway": 479516.3697963285,
+  "outside": 104566.27027356713,
+  "notRunnableType": 2814.7997520144295,
+  "area": 6116.199396978668,
+  "access": 31504.79625372833,
+  "footNo": 2478.0675919423197,
+  "parkingOrDriveway": 8649.750050670704,
+  "military": 11291.870677599005,
+  "airport": 859.4440669123487,
+  "border": 16949.858533135823,
+  "disconnected": 12632.493255412859
+ },
+ "byClassAfterTags": {
+  "street": 153120.62369012533,
+  "main": 28137.153122737287,
+  "service": 63310.884428206045,
+  "pedestrian": 63528.986134248305,
+  "track": 15288.839102110484
+ },
+ "byClassFinal": {
+  "street": 148455.6129574348,
+  "main": 18369.853296164398,
+  "service": 47506.74248739376,
+  "pedestrian": 58508.5753182147,
+  "track": 8812.035885159725
+ },
+ "bySurfaceFinal": {
+  "paved": 175163.2052335081,
+  "unknown": 98056.75773255991,
+  "unpaved": 8432.856978299515
+ },
+ "byLitFinal": {
+  "yes": 146244.0157580782,
+  "no": 3368.1760092845348,
+  "unknown": 132040.62817700423
+ },
+ "borderSensitivity": [
+  {
+   "marginM": 0,
+   "removedKm": 0
+  },
+  {
+   "marginM": 25,
+   "removedKm": 5.299093841811382
+  },
+  {
+   "marginM": 50,
+   "removedKm": 10.101936538217943
+  },
+  {
+   "marginM": 75,
+   "removedKm": 13.836750743971297
+  },
+  {
+   "marginM": 100,
+   "removedKm": 16.949858533135824
+  },
+  {
+   "marginM": 150,
+   "removedKm": 23.642899383287975
+  },
+  {
+   "marginM": 200,
+   "removedKm": 31.80898503166524
+  },
+  {
+   "marginM": 300,
+   "removedKm": 45.52356682659643
+  }
+ ],
+ "bufferSensitivity": {
+  "exactKm": 7.9629208468325,
+  "withBufferKm": 11.291870677599006
+ },
+ "components": {
+  "kept": {
+   "km": 281.65281994436714,
+   "edges": 6921
+  },
+  "isolated": [
+   {
+    "km": 2.012205158072956,
+    "edges": 26,
+    "centre": [
+     35.28392453749999,
+     -2.964985383333333
+    ]
+   },
+   {
+    "km": 1.9356970061149898,
+    "edges": 67,
+    "centre": [
+     35.27665914051722,
+     -2.957286122413795
+    ]
+   },
+   {
+    "km": 1.4528246963613554,
+    "edges": 3,
+    "centre": [
+     35.30039864028778,
+     -2.958055697122301
+    ]
+   },
+   {
+    "km": 1.0346436685579044,
+    "edges": 9,
+    "centre": [
+     35.290545640410954,
+     -2.965844597260274
+    ]
+   },
+   {
+    "km": 0.7408959250621625,
+    "edges": 3,
+    "centre": [
+     35.309086174358974,
+     -2.9585706358974355
+    ]
+   },
+   {
+    "km": 0.725515880417884,
+    "edges": 3,
+    "centre": [
+     35.28200395131578,
+     -2.961380953947368
+    ]
+   },
+   {
+    "km": 0.6213715170140212,
+    "edges": 6,
+    "centre": [
+     35.279394260869566,
+     -2.9613770499999994
+    ]
+   },
+   {
+    "km": 0.610204205435625,
+    "edges": 1,
+    "centre": [
+     35.30833735945946,
+     -2.962410756756757
+    ]
+   },
+   {
+    "km": 0.5802061396714191,
+    "edges": 6,
+    "centre": [
+     35.269269679999994,
+     -2.9496692085714287
+    ]
+   },
+   {
+    "km": 0.3976110328184836,
+    "edges": 1,
+    "centre": [
+     35.290154066666666,
+     -2.9678622025641017
+    ]
+   },
+   {
+    "km": 0.35593297234436644,
+    "edges": 1,
+    "centre": [
+     35.30070089411765,
+     -2.965819770588235
+    ]
+   },
+   {
+    "km": 0.279613628219469,
+    "edges": 3,
+    "centre": [
+     35.278538923076916,
+     -2.96038301923077
+    ]
+   },
+   {
+    "km": 0.22523977104780185,
+    "edges": 1,
+    "centre": [
+     35.30134726923077,
+     -2.964080353846154
+    ]
+   },
+   {
+    "km": 0.20012795012673235,
+    "edges": 3,
+    "centre": [
+     35.30297396923077,
+     -2.9645715461538464
+    ]
+   },
+   {
+    "km": 0.18180413650888114,
+    "edges": 3,
+    "centre": [
+     35.28044148571429,
+     -2.9598838357142863
+    ]
+   },
+   {
+    "km": 0.17058247720889969,
+    "edges": 1,
+    "centre": [
+     35.29283638999999,
+     -2.9295578200000003
+    ]
+   },
+   {
+    "km": 0.11300642154749173,
+    "edges": 1,
+    "centre": [
+     35.27112460625,
+     -2.9515637124999996
+    ]
+   },
+   {
+    "km": 0.10880163554556119,
+    "edges": 1,
+    "centre": [
+     35.30902640000001,
+     -2.9626299777777776
+    ]
+   },
+   {
+    "km": 0.09968673412242207,
+    "edges": 3,
+    "centre": [
+     35.31806848,
+     -2.9538764
+    ]
+   },
+   {
+    "km": 0.09339867240425129,
+    "edges": 4,
+    "centre": [
+     35.298870656249996,
+     -2.9602417249999995
+    ]
+   },
+   {
+    "km": 0.08290832410664947,
+    "edges": 2,
+    "centre": [
+     35.27848814,
+     -2.93973822
+    ]
+   },
+   {
+    "km": 0.06793673428163023,
+    "edges": 2,
+    "centre": [
+     35.27263328333333,
+     -2.9528659833333335
+    ]
+   },
+   {
+    "km": 0.06628997893766546,
+    "edges": 1,
+    "centre": [
+     35.2721632,
+     -2.94463935
+    ]
+   },
+   {
+    "km": 0.05779961314228277,
+    "edges": 1,
+    "centre": [
+     35.288815299999996,
+     -2.949783925
+    ]
+   },
+   {
+    "km": 0.049857188990499915,
+    "edges": 1,
+    "centre": [
+     35.267063050000004,
+     -2.94864585
+    ]
+   },
+   {
+    "km": 0.04018908131603818,
+    "edges": 2,
+    "centre": [
+     35.286135900000005,
+     -2.9396044999999997
+    ]
+   },
+   {
+    "km": 0.03297053630216399,
+    "edges": 1,
+    "centre": [
+     35.271802199999996,
+     -2.952196
+    ]
+   },
+   {
+    "km": 0.03224800647466556,
+    "edges": 1,
+    "centre": [
+     35.30330356666666,
+     -2.960475633333333
+    ]
+   },
+   {
+    "km": 0.0300395346066127,
+    "edges": 1,
+    "centre": [
+     35.292401674999994,
+     -2.94544395
+    ]
+   },
+   {
+    "km": 0.02848215721207405,
+    "edges": 1,
+    "centre": [
+     35.27806142,
+     -2.96060968
+    ]
+   },
+   {
+    "km": 0.02652361846280444,
+    "edges": 1,
+    "centre": [
+     35.267037120000005,
+     -2.9476886799999997
+    ]
+   },
+   {
+    "km": 0.026482785793846803,
+    "edges": 1,
+    "centre": [
+     35.276416866666665,
+     -2.9569564666666666
+    ]
+   },
+   {
+    "km": 0.022817342888262145,
+    "edges": 1,
+    "centre": [
+     35.296919312499995,
+     -2.9354252
+    ]
+   },
+   {
+    "km": 0.01949087790178193,
+    "edges": 1,
+    "centre": [
+     35.2928397,
+     -2.9686016
+    ]
+   },
+   {
+    "km": 0.018622678404602164,
+    "edges": 1,
+    "centre": [
+     35.30465785,
+     -2.96497955
+    ]
+   },
+   {
+    "km": 0.017448794389543026,
+    "edges": 1,
+    "centre": [
+     35.29277962,
+     -2.96844906
+    ]
+   },
+   {
+    "km": 0.012269691807128382,
+    "edges": 1,
+    "centre": [
+     35.31657603333334,
+     -2.9568857666666664
+    ]
+   },
+   {
+    "km": 0.010359735225685696,
+    "edges": 1,
+    "centre": [
+     35.2859715,
+     -2.9432700499999997
+    ]
+   },
+   {
+    "km": 0.010092737968236357,
+    "edges": 1,
+    "centre": [
+     35.286048075,
+     -2.943316575
+    ]
+   },
+   {
+    "km": 0.007914480398191787,
+    "edges": 1,
+    "centre": [
+     35.29499695,
+     -2.93564435
+    ]
+   },
+   {
+    "km": 0.007436019821341579,
+    "edges": 1,
+    "centre": [
+     35.2723628,
+     -2.930823833333333
+    ]
+   },
+   {
+    "km": 0.007285120553020485,
+    "edges": 1,
+    "centre": [
+     35.29627065,
+     -2.93556125
+    ]
+   },
+   {
+    "km": 0.0058111237688527,
+    "edges": 1,
+    "centre": [
+     35.2961944,
+     -2.9355322666666663
+    ]
+   },
+   {
+    "km": 0.005231393391735729,
+    "edges": 1,
+    "centre": [
+     35.28599726666667,
+     -2.9433665999999996
+    ]
+   },
+   {
+    "km": 0.0034470108783121677,
+    "edges": 1,
+    "centre": [
+     35.26663965,
+     -2.9498038500000003
+    ]
+   },
+   {
+    "km": 0.0031690597865554667,
+    "edges": 1,
+    "centre": [
+     35.29618575,
+     -2.9355679
+    ]
+   }
+  ]
+ },
+ "zones": [
+  {
+   "kind": "military",
+   "id": 39998752,
+   "name": "Centro Deportivo Socio Cultural Militar \"Melilla\" Núcleo Gral Bañuls",
+   "detail": "military",
+   "vertices": 46
+  },
+  {
+   "kind": "military",
+   "id": 220507503,
+   "name": "Base Alfonso XIII",
+   "detail": "military",
+   "vertices": 58
+  },
+  {
+   "kind": "airport",
+   "id": 220527225,
+   "detail": "apron",
+   "vertices": 12
+  },
+  {
+   "kind": "airport",
+   "id": 220527230,
+   "detail": "terminal",
+   "vertices": 6
+  },
+  {
+   "kind": "airport",
+   "id": 220529725,
+   "detail": "apron",
+   "vertices": 14
+  },
+  {
+   "kind": "airport",
+   "id": 220529743,
+   "name": "Terminal Aeropuerto",
+   "detail": "terminal",
+   "vertices": 17
+  },
+  {
+   "kind": "airport",
+   "id": 220529760,
+   "detail": "hangar",
+   "vertices": 10
+  },
+  {
+   "kind": "airport",
+   "id": 220530303,
+   "detail": "hangar",
+   "vertices": 5
+  },
+  {
+   "kind": "airport",
+   "id": 220530311,
+   "detail": "hangar",
+   "vertices": 5
+  },
+  {
+   "kind": "airport",
+   "id": 220774246,
+   "detail": "helipad",
+   "vertices": 9
+  },
+  {
+   "kind": "airport",
+   "id": 220865816,
+   "name": "Helipuerto de Melilla",
+   "detail": "helipad",
+   "vertices": 6
+  },
+  {
+   "kind": "airport",
+   "id": 220865817,
+   "detail": "apron",
+   "vertices": 6
+  },
+  {
+   "kind": "military",
+   "id": 301769389,
+   "detail": "military/checkpoint",
+   "vertices": 5
+  },
+  {
+   "kind": "military",
+   "id": 301853264,
+   "name": "Tercio \"Gran Capitán",
+   "detail": "military",
+   "vertices": 139
+  },
+  {
+   "kind": "military",
+   "id": 304261705,
+   "name": "Acuartelamiento \"Capitán Arenas\"",
+   "detail": "military",
+   "vertices": 26
+  },
+  {
+   "kind": "military",
+   "id": 304513473,
+   "name": "Acuartelamiento \"Capitán Federico de la Paz Orduña\"",
+   "detail": "military",
+   "vertices": 9
+  },
+  {
+   "kind": "military",
+   "id": 304513573,
+   "name": "Acuartelamiento \"Capitán Federico de la Paz Orduña\"",
+   "detail": "military/barracks",
+   "vertices": 14
+  },
+  {
+   "kind": "military",
+   "id": 305033284,
+   "detail": "military/barracks",
+   "vertices": 7
+  },
+  {
+   "kind": "military",
+   "id": 308059511,
+   "detail": "military",
+   "vertices": 7
+  },
+  {
+   "kind": "military",
+   "id": 378323959,
+   "name": "Zona Militar de Rostogordo",
+   "detail": "military",
+   "vertices": 13
+  },
+  {
+   "kind": "military",
+   "id": 378323961,
+   "name": "Cuartel Militar Reina Regente",
+   "detail": "barracks",
+   "vertices": 6
+  },
+  {
+   "kind": "military",
+   "id": 378323962,
+   "name": "Campamento Militar de Melilla",
+   "detail": "military",
+   "vertices": 17
+  },
+  {
+   "kind": "military",
+   "id": 492595267,
+   "detail": "military/checkpoint",
+   "vertices": 5
+  },
+  {
+   "kind": "airport",
+   "id": 987150846,
+   "detail": "apron",
+   "vertices": 19
+  },
+  {
+   "kind": "military",
+   "id": 997215807,
+   "detail": "military",
+   "vertices": 32
+  },
+  {
+   "kind": "airport",
+   "id": 1073848963,
+   "detail": "helipad",
+   "vertices": 17
+  },
+  {
+   "kind": "airport",
+   "id": 10652810,
+   "name": "Aeropuerto de Melilla",
+   "detail": "aerodrome",
+   "vertices": 135
+  }
+ ],
+ "counts": {
+  "nodes": 4879,
+  "edges": 6921,
+  "ways": 3165
+ },
+ "serviceKm": 47.506742487393765,
+ "missingSegments": 0,
+ "review": [
+  {
+   "id": 301904726,
+   "name": "Puerto de Mercancias de Melilla",
+   "what": "Recinto portuario (landuse=commercial); OSM no indica acceso restringido",
+   "keptKm": 3.8386648518937494
+  },
+  {
+   "id": 31574100,
+   "name": "Puerto Noray",
+   "what": "Recinto portuario (landuse=commercial); OSM no indica acceso restringido",
+   "keptKm": 0
+  },
+  {
+   "id": 0,
+   "name": "Carretera del Dique Sur",
+   "what": "Vía de dique o muelle",
+   "keptKm": 0.2874789161778549
+  }
+ ]
+}
