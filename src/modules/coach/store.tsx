@@ -7,6 +7,7 @@ import { registerBackup } from '../../shared/lib/backupRegistry'
 import { dbGet, dbPut } from '../../shared/lib/db'
 import { dateKey, uid } from '../../shared/lib/utils'
 import { lapse, startSobriety } from './services/habitService'
+import { mergeCoachImport } from './services/backupService'
 import type { CoachData, HabitDay, PoliceMark, PoliceState, SobrietyState, Substance } from './types'
 
 export const DEFAULT_COACH: CoachData = {
@@ -77,10 +78,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   useEffect(() => registerBackup({
     key: 'coach',
     export: () => data,
-    import: (inc, mode) => {
-      const i = { ...DEFAULT_COACH, ...((inc ?? {}) as Partial<CoachData>) }
-      commit((cur) => mode === 'replace' ? i : { ...i, marks: [...cur.marks.filter((m) => !i.marks.some((x) => x.id === m.id)), ...i.marks] })
-    },
+    import: (inc, mode) => commit((cur) => mergeCoachImport(cur, inc, mode, DEFAULT_COACH)),
     reset: async () => { setData(DEFAULT_COACH); await dbPut('kv', KEY, DEFAULT_COACH) },
   }), [data, commit])
 

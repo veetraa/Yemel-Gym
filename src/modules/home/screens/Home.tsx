@@ -11,7 +11,7 @@ import { Button, Label, Sheet } from '../../../shared/components/ui'
 import { RecoverySection } from '../../../shared/components/RecoverySection'
 import { dateKey, formatDateLong, greeting, startOfWeek, weekdayIndex } from '../../../shared/lib/utils'
 import { nextGym, todayPlan } from '../../../shared/services/planningService'
-import { readiness } from '../../../shared/services/recoveryService'
+import { readiness, yesterdayEntry } from '../../../shared/services/recoveryService'
 import { estimateMinutes } from '../../gym/services/workoutService'
 import { INTENSITY_LABEL } from '../../combat/services/combatService'
 import { quoteOfDay } from '../../philosophy/services/philosophyService'
@@ -40,7 +40,7 @@ export function HomeScreen() {
   const weekStart = startOfWeek()
   const doneWeek = sessions.filter((x) => x.endedAt >= weekStart).length
   const plannedWeek = plan.slots.filter((x) => x.type === 'gym').length
-  const yesterday = wellness.find((w) => w.id !== dateKey())
+  const yesterday = yesterdayEntry(wellness)
   const hasToday = wellness.some((w) => w.id === dateKey() && (w.sleepHours !== undefined || w.energy !== undefined))
   const t = todayPlan(ctx)
   const gym = nextGym(ctx)

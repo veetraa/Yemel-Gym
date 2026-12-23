@@ -96,3 +96,61 @@ describe('hábitos', () => {
     expect(streakOf(ok, key, now)).toBe(3)
   })
 })
+
+import { mergeCoachImport } from '../src/modules/coach/services/backupService'
+import { yesterdayEntry } from '../src/shared/services/recoveryService'
+import type { CoachData } from '../src/modules/coach/types'
+import type { Wellness } from '../src/types'
+
+const DEF: CoachData = { police: { phase: 1, targetPoints: 6 }, marks: [], sobriety: {}, habits: [], waterGoalMl: 2500, program: 'both' }
+const CUR: CoachData = { ...DEF, police: { phase: 3, targetPoints: 7 }, marks: [mk('run1000', 210)], habits: [{ id: '2026-01-01', waterMl: 1500 }] }
+
+describe('C1 · importar copia de seguridad (campo coach)', () => {
+  it('copia antigua sin coach + reemplazar: conserva los datos actuales de Policía', () => {
+    expect(mergeCoachImport(CUR, undefined, 'replace', DEF)).toBe(CUR)
+  })
+  it('valores no válidos (null, texto, lista) también conservan los datos', () => {
+    for (const bad of [null, 'x', 5, []]) expect(mergeCoachImport(CUR, bad, 'replace', DEF)).toBe(CUR)
+  })
+  it('copia con coach + reemplazar: sustituye por lo importado', () => {
+    const inc = { ...DEF, marks: [mk('agility', 10.5)], police: { phase: 2, targetPoints: 5 } }
+    const r = mergeCoachImport(CUR, inc, 'replace', DEF)
+    expect(r.marks).toEqual(inc.marks)
+    expect(r.police.phase).toBe(2)
+    expect(r.habits).toEqual([])
+  })
+  it('copia parcial: los campos que faltan se rellenan con los por defecto, no con los actuales', () => {
+    const r = mergeCoachImport(CUR, { marks: [mk('agility', 10.5)] }, 'replace', DEF)
+    expect(r.waterGoalMl).toBe(2500)
+    expect(r.police).toEqual(DEF.police)
+  })
+  it('fusionar: añade las marcas nuevas y no duplica las existentes', () => {
+    const r = mergeCoachImport(CUR, { ...DEF, marks: [mk('run1000', 210), mk('agility', 10.5)] }, 'merge', DEF)
+    expect(r.marks.map((m) => m.id).sort()).toEqual(['agility10.5', 'run1000210'])
+  })
+  it('fusionar sin coach: no cambia nada', () => {
+    expect(mergeCoachImport(CUR, undefined, 'merge', DEF)).toBe(CUR)
+  })
+})
+
+describe('C2 · "Igual que ayer" solo con el registro de ayer real', () => {
+  const NOW = new Date(2026, 5, 15, 7, 0)
+  const w = (id: string, extra: Partial<Wellness> = { sleepHours: 7, energy: 4 }): Wellness => ({ id, ...extra })
+  it('devuelve el registro de ayer si existe', () => {
+    const y = w('2026-06-14')
+    expect(yesterdayEntry([w('2026-06-15'), y, w('2026-06-10')], NOW)).toBe(y)
+  })
+  it('si no hay registro de ayer, no devuelve uno más antiguo', () => {
+    expect(yesterdayEntry([w('2026-06-13'), w('2026-06-01')], NOW)).toBeUndefined()
+  })
+  it('un registro de hoy no cuenta como ayer', () => {
+    expect(yesterdayEntry([w('2026-06-15')], NOW)).toBeUndefined()
+  })
+  it('un registro de ayer vacío (sin datos) no se copia', () => {
+    expect(yesterdayEntry([{ id: '2026-06-14' }], NOW)).toBeUndefined()
+  })
+  it('funciona al cruzar de mes y de año', () => {
+    const e = w('2025-12-31')
+    expect(yesterdayEntry([e], new Date(2026, 0, 1, 9))).toBe(e)
+  })
+})
