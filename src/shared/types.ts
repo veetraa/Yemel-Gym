@@ -20,6 +20,10 @@ export interface Settings {
   /** Fondo personalizado (foto propia, solo en este dispositivo) */
   bgPhoto?: string
   activeRoutineId?: string
+  /** Última copia de seguridad hecha desde este dispositivo */
+  lastBackupAt?: number
+  /** No recordar la copia hasta esta fecha */
+  backupSnoozedUntil?: number
 }
 
 export type Experience = 'beginner' | 'intermediate' | 'advanced'

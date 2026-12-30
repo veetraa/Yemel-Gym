@@ -8,6 +8,7 @@ import { dbAll, dbClearAll, dbClearCore, dbDelete, dbGet, dbPut, requestPersiste
 import { backupContributors } from './shared/lib/backupRegistry'
 import { setCustomExercises, type Exercise } from './modules/gym/data/exercises'
 import { uid } from './shared/lib/utils'
+import { saveTextFile } from './shared/lib/files'
 import { fitToTime, buildWorkout, defaultHybridRoutine, activeRoutine } from './modules/gym/services/workoutService'
 import { planAdjustment, type Adjustment } from './shared/services/adjustmentService'
 import { DEFAULT_REST_DAYS, composeWeek, defaultCombatPlan, migrateLegacyPlan, tryAssignGymDays, tryChangeCombat, tryChangeRestDays, type PlanIssue } from './shared/services/planningService'
@@ -79,6 +80,8 @@ interface Store {
   cancelWorkout: () => void
   deleteSession: (id: string) => void
   exportBackup: () => BackupFile
+  /** Genera y comparte/descarga la copia y anota la fecha */
+  backupNow: () => Promise<void>
   importBackup: (text: string, mode: 'merge' | 'replace') => { ok: boolean; message: string }
   resetAll: () => Promise<void>
 }
@@ -375,6 +378,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return out
   }, [settings, profile, routines, sessions, body, wellness, activities, combatPlan, customs])
 
+  const backupNow = useCallback(async () => {
+    await saveTextFile(`yemel-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportBackup(), null, 2))
+    updateSettings({ lastBackupAt: Date.now(), backupSnoozedUntil: undefined })
+    showToast('Copia de seguridad lista')
+  }, [exportBackup, updateSettings, showToast])
+
   const importBackup = useCallback((text: string, mode: 'merge' | 'replace') => {
     const parsed = parseBackup(text)
     if (!parsed.ok) return parsed
@@ -428,8 +437,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => ({
     ready, settings, profile, routines, sessions, body, wellness, activities, combatPlan, customExercises: customs, active, toast, weight, planRoutine, plan, ctx, adjustment,
     showToast, updateSettings, updateProfile, setCurrentWeight, saveBody, deleteBody, saveWellness, deleteWellness, addActivity, deleteActivity, updateSession,
-    saveRoutine, deleteRoutine, setGymDays, changeCombatPlan, setRestDays, resetWeek, applyImport, deloadAction, startWorkout, updateActive, finishWorkout, cancelWorkout, deleteSession, exportBackup, importBackup, resetAll,
-  }), [ready, settings, profile, routines, sessions, body, wellness, activities, combatPlan, customs, active, toast, weight, planRoutine, plan, ctx, adjustment, showToast, updateSettings, updateProfile, setCurrentWeight, saveBody, deleteBody, saveWellness, deleteWellness, addActivity, deleteActivity, updateSession, saveRoutine, deleteRoutine, setGymDays, changeCombatPlan, setRestDays, resetWeek, applyImport, deloadAction, startWorkout, updateActive, finishWorkout, cancelWorkout, deleteSession, exportBackup, importBackup, resetAll])
+    saveRoutine, deleteRoutine, setGymDays, changeCombatPlan, setRestDays, resetWeek, applyImport, deloadAction, startWorkout, updateActive, finishWorkout, cancelWorkout, deleteSession, exportBackup, backupNow, importBackup, resetAll,
+  }), [ready, settings, profile, routines, sessions, body, wellness, activities, combatPlan, customs, active, toast, weight, planRoutine, plan, ctx, adjustment, showToast, updateSettings, updateProfile, setCurrentWeight, saveBody, deleteBody, saveWellness, deleteWellness, addActivity, deleteActivity, updateSession, saveRoutine, deleteRoutine, setGymDays, changeCombatPlan, setRestDays, resetWeek, applyImport, deloadAction, startWorkout, updateActive, finishWorkout, cancelWorkout, deleteSession, exportBackup, backupNow, importBackup, resetAll])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

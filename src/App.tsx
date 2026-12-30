@@ -13,7 +13,6 @@ import { PhilosophyRoot, renderPhilosophyScreen } from './modules/philosophy/rou
 import { RecoveryScreen } from './modules/recovery/screens/Recovery'
 import { PoliceTab } from './modules/coach/screens/PoliceTab'
 import { PoliceProgram } from './modules/coach/screens/PoliceProgram'
-import { HybridProgram } from './modules/coach/screens/HybridProgram'
 import { ProgressScreen } from './modules/progress/screens/Progress'
 import { ProfileScreen } from './modules/profile/screens/Profile'
 import { ImportScreen } from './shared/screens/ImportScreen'
@@ -42,7 +41,6 @@ function renderScreen(s: Screen, pop: () => void) {
     case 'more.recovery': return <RecoveryScreen onBack={pop} />
     case 'more.philosophy': return <PhilosophyRoot onBack={pop} />
     case 'coach.police': return <PoliceProgram />
-    case 'coach.hybrid': return <HybridProgram />
     case 'routes.home': return <Suspense fallback={<div className="h-full" />}><RoutesScreen /></Suspense>
     case 'routes.run': return <Suspense fallback={<div className="h-full" />}><RunScreen routeId={s.routeId} mode={s.mode} /></Suspense>
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />

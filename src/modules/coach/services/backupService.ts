@@ -11,3 +11,6 @@ export function mergeCoachImport(cur: CoachData, inc: unknown, mode: 'merge' | '
   if (mode === 'replace') return i
   return { ...i, marks: [...cur.marks.filter((m) => !i.marks.some((x) => x.id === m.id)), ...i.marks] }
 }
+
+/** Aplica en orden los cambios que llegaron antes de cargar. Sin cambios devuelve el mismo objeto. */
+export function applyQueued<T>(base: T, fns: ((d: T) => T)[]): T { return fns.reduce((d, f) => f(d), base) }

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Accordion, Seg, SubLabel } from '../../../shared/components/fields'
 import { Icon } from '../../../shared/components/Icon'
 import { Button, Header, Row, Sheet, Toggle } from '../../../shared/components/ui'
-import { readFileText, saveTextFile } from '../../../shared/lib/files'
+import { readFileText } from '../../../shared/lib/files'
 import { ageOf, resizeImage } from '../../../shared/services/profileService'
 import { formatNumber } from '../../../shared/lib/utils'
 import { useNav } from '../../../nav'
@@ -13,7 +13,7 @@ import { PersonalSection } from './sections/PersonalSection'
 
 export function ProfileScreen() {
   const store = useStore()
-  const { profile: p, settings, updateSettings, updateProfile, routines, sessions, weight, exportBackup, importBackup, resetAll, showToast } = store
+  const { profile: p, settings, updateSettings, updateProfile, routines, sessions, weight, backupNow, importBackup, resetAll, showToast } = store
   const { push } = useNav()
   const [open, setOpen] = useState<string | null>(null)
   const [pending, setPending] = useState<string | null>(null)
@@ -29,8 +29,7 @@ export function ProfileScreen() {
   const age = ageOf(p)
 
   const doExport = async () => {
-    await saveTextFile(`forma-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportBackup(), null, 2))
-    showToast('Copia de seguridad lista')
+    await backupNow()
   }
 
   return (
@@ -67,6 +66,7 @@ export function ProfileScreen() {
             summary={[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg`].filter(Boolean).join(' · ')}><PersonalSection /></Accordion>
           <Accordion icon="file" title="Privacidad y datos" open={open === 'data'} onToggle={() => toggle('data')} summary={`${routines.length} rutinas · ${sessions.length} sesiones · solo en este dispositivo`}>
             <div className="bg-s1 rounded-2xl p-4 text-[14px] text-mute leading-snug">Sin cuentas ni servidores. Todo queda en este iPhone. {routines.length} rutinas · {sessions.length} sesiones.</div>
+            <div className="text-[13px] text-mute">{settings.lastBackupAt ? `Última copia: ${new Date(settings.lastBackupAt).toLocaleDateString('es-ES')}` : 'Aún no has hecho ninguna copia de seguridad.'}</div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" size="md" onClick={doExport}><Icon name="download" size={17} /> Exportar</Button>
               <Button variant="secondary" size="md" onClick={() => file.current?.click()}><Icon name="upload" size={17} /> Importar</Button>

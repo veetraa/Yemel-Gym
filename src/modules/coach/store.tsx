@@ -7,7 +7,7 @@ import { registerBackup } from '../../shared/lib/backupRegistry'
 import { dbGet, dbPut } from '../../shared/lib/db'
 import { dateKey, uid } from '../../shared/lib/utils'
 import { lapse, startSobriety } from './services/habitService'
-import { mergeCoachImport } from './services/backupService'
+import { applyQueued, mergeCoachImport } from './services/backupService'
 import type { CoachData, HabitDay, PoliceMark, PoliceState, SobrietyState, Substance } from './types'
 
 export const DEFAULT_COACH: CoachData = {
@@ -44,18 +44,22 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<CoachData>(DEFAULT_COACH)
   const [ready, setReady] = useState(false)
   const loaded = useRef(false)
+  /** Cambios pedidos antes de terminar de cargar: se aplican sobre lo guardado, nunca sobre los valores por defecto */
+  const pending = useRef<((d: CoachData) => CoachData)[]>([])
 
   useEffect(() => {
     void dbGet<CoachData>('kv', KEY).then((d) => {
       const base = d ? { ...DEFAULT_COACH, ...d, police: { ...DEFAULT_COACH.police, ...d.police } } : { ...DEFAULT_COACH, marks: SEED_MARKS() }
       loaded.current = true
-      setData(base)
-      if (!d) void dbPut('kv', KEY, base)
+      const final = applyQueued(base, pending.current); pending.current = []
+      setData(final)
+      if (!d || final !== base) void dbPut('kv', KEY, final)
       setReady(true)
     })
   }, [])
 
   const commit = useCallback((fn: (d: CoachData) => CoachData) => {
+    if (!loaded.current) { pending.current.push(fn); return }
     setData((cur) => { const n = fn(cur); void dbPut('kv', KEY, n); return n })
   }, [])
 

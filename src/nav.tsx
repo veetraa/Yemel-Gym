@@ -33,7 +33,6 @@ export type Screen =
   | { name: 'more.recovery' }
   | { name: 'more.philosophy' }
   | { name: 'coach.police' }
-  | { name: 'coach.hybrid' }
   // RUTAS
   | { name: 'routes.home' }
   | { name: 'routes.run'; routeId?: string; mode?: 'free' | '1000' }
