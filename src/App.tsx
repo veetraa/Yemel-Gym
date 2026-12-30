@@ -21,6 +21,7 @@ import { WeekOverview } from './shared/screens/WeekOverview'
 import { MobilityScreen } from './shared/screens/Mobility'
 
 const RoutesScreen = lazy(() => import('./modules/routes/screens/RoutesScreen').then((m) => ({ default: m.RoutesScreen })))
+const RunScreen = lazy(() => import('./modules/routes/run/RunScreen').then((m) => ({ default: m.RunScreen })))
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Inicio', icon: 'home' },
@@ -43,6 +44,7 @@ function renderScreen(s: Screen, pop: () => void) {
     case 'coach.police': return <PoliceProgram />
     case 'coach.hybrid': return <HybridProgram />
     case 'routes.home': return <Suspense fallback={<div className="h-full" />}><RoutesScreen /></Suspense>
+    case 'routes.run': return <Suspense fallback={<div className="h-full" />}><RunScreen routeId={s.routeId} mode={s.mode} /></Suspense>
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />
   }
   return null

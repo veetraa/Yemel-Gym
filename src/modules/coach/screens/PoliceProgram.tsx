@@ -107,6 +107,7 @@ export function PoliceBody() {
         {police.phase < 5 && <Button size="sm" variant="secondary" className="mt-3" onClick={() => setConfirm(true)}>Pasar a la siguiente fase</Button>}
       </div>
 
+      <Row onClick={() => push({ name: 'routes.run' })}><Icon name="play" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Correr con GPS</span><Icon name="chev" size={16} className="text-dim" /></Row>
       <Row onClick={() => push({ name: 'routes.home' })}><Icon name="bolt" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Rutas de carrera en Melilla</span><Icon name="chev" size={16} className="text-dim" /></Row>
 
       {/* Más (todo plegado) */}

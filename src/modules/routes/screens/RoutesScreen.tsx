@@ -17,7 +17,7 @@ const BOUNDS: L.LatLngBoundsExpression = [[35.265, -2.975], [35.335, -2.905]]
 const fmtKm = (km: number) => km.toFixed(2).replace('.', ',')
 
 export function RoutesScreen() {
-  const { pop } = useNav()
+  const { pop, push } = useNav()
   const { showToast } = useStore()
   const mapEl = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
@@ -130,6 +130,7 @@ export function RoutesScreen() {
               <div className="text-[13px] mt-0.5 text-mute">{s.status === 'validated' ? `Validada por ti el ${new Date(s.validatedAt ?? 0).toLocaleDateString('es-ES')}` : 'Sin validar'}</div>
               <div className="flex gap-2 mt-3">
                 <Button size="sm" className="flex-1" onClick={() => show(s)}>Ver</Button>
+                <Button size="sm" className="flex-1" onClick={() => { setList(false); push({ name: 'routes.run', routeId: s.id }) }}>Correr</Button>
                 <Button size="sm" variant="secondary" className="flex-1" onClick={() => setSaved(setValidated(localStorage, s.id, s.status !== 'validated'))}>{s.status === 'validated' ? 'Quitar validada' : 'La he recorrido'}</Button>
                 <Button size="sm" variant="ghost" onClick={() => { setSaved(removeSaved(localStorage, s.id)); if (saved.length <= 1) setList(false) }}>Borrar</Button>
               </div>

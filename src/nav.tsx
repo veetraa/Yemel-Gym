@@ -36,6 +36,7 @@ export type Screen =
   | { name: 'coach.hybrid' }
   // RUTAS
   | { name: 'routes.home' }
+  | { name: 'routes.run'; routeId?: string; mode?: 'free' | '1000' }
 
 interface Nav {
   tab: Tab
