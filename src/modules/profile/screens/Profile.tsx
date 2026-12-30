@@ -8,6 +8,7 @@ import { formatNumber } from '../../../shared/lib/utils'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import type { Settings } from '../../../types'
+import { HealthSheet } from '../../../shared/components/HealthSheet'
 import { PersonalSection } from './sections/PersonalSection'
 
 export function ProfileScreen() {
@@ -19,6 +20,7 @@ export function ProfileScreen() {
   const [reset, setReset] = useState(false)
   const [install, setInstall] = useState(false)
   const [credits, setCredits] = useState(false)
+  const [health, setHealth] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const photo = useRef<HTMLInputElement>(null)
   const bg = useRef<HTMLInputElement>(null)
@@ -59,6 +61,7 @@ export function ProfileScreen() {
         <div className="mt-5 border-t border-line/70">
           <Row onClick={() => push({ name: 'more.progress' })}><Icon name="chart" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Progreso: fuerza y peso</span><Icon name="chev" size={16} className="text-dim" /></Row>
           <Row onClick={() => push({ name: 'more.recovery' })}><Icon name="heart" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Hábitos y recuperación</span><Icon name="chev" size={16} className="text-dim" /></Row>
+          <Row onClick={() => setHealth(true)}><Icon name="heart" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Apple Salud / Watch</span><Icon name="chev" size={16} className="text-dim" /></Row>
           <Row onClick={() => push({ name: 'more.philosophy' })}><Icon name="column" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Estoicismo</span><Icon name="chev" size={16} className="text-dim" /></Row>
           <Accordion icon="user" title="Datos personales" open={open === 'personal'} onToggle={() => toggle('personal')}
             summary={[age !== undefined && `${age} años`, p.heightCm && `${p.heightCm} cm`, weight !== undefined && `${formatNumber(weight)} kg`].filter(Boolean).join(' · ')}><PersonalSection /></Accordion>
@@ -115,6 +118,7 @@ export function ProfileScreen() {
         </div>
       </Sheet>
 
+      <HealthSheet open={health} onClose={() => setHealth(false)} />
       <Sheet open={install} onClose={() => setInstall(false)} title="Instalar en el iPhone">
         <ol className="space-y-4 text-[15.5px] leading-relaxed">
           <li><b>1.</b> Abre esta página en <b>Safari</b>.</li>
