@@ -138,6 +138,12 @@ export interface Activity {
   sparring?: boolean
   sparringRounds?: number
   skills?: string[]
+  /** Origen del registro: 'health' = importado de Apple Salud (el RPE no viene del reloj: se deja neutro) */
+  source?: 'health'
+  /** Identificador estable para no importar dos veces el mismo entreno */
+  extId?: string
+  distanceKm?: number
+  kcal?: number
 }
 
 // ── Planificación semanal ──
