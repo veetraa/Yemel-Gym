@@ -18,6 +18,7 @@ import { quoteOfDay } from '../../philosophy/services/philosophyService'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import { useCoach } from '../../coach/store'
+import { backupReminder, snoozeUntil } from '../../../shared/services/backupReminder'
 import { summarize } from '../../coach/services/policeService'
 import { formatMark } from '../../coach/data/police'
 import { consecutiveHardDays } from '../../../shared/services/fatigueService'
@@ -30,7 +31,7 @@ const DAY = 86400000
 const TODAY_LABEL: Record<SlotType, string> = { gym: 'Gimnasio', combat: 'Combate', recovery: 'Recuperación activa', rest: 'Descanso' }
 
 export function HomeScreen() {
-  const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast, saveWellness } = useStore()
+  const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast, saveWellness, settings, updateSettings, backupNow } = useStore()
   const coach = useCoach()
   const { go } = useNav()
   const [checkin, setCheckin] = useState(false)
@@ -41,6 +42,7 @@ export function HomeScreen() {
   const plannedWeek = plan.slots.filter((x) => x.type === 'gym').length
   const yesterday = yesterdayEntry(wellness)
   const hasToday = wellness.some((w) => w.id === dateKey() && (w.sleepHours !== undefined || w.energy !== undefined))
+  const bk = backupReminder({ lastBackupAt: settings.lastBackupAt, snoozedUntil: settings.backupSnoozedUntil, records: sessions.length + activities.length + wellness.length + coach.marks.length, now: Date.now() })
   const t = todayPlan(ctx)
   const gym = nextGym(ctx)
   const r = readiness(wellness)
@@ -81,6 +83,13 @@ export function HomeScreen() {
       </div>
 
       <div className="px-5 mt-6 space-y-3">
+        {bk.due && (
+          <div className="bg-s1 rounded-[22px] p-4">
+            <div className="font-bold">Haz una copia de seguridad</div>
+            <p className="text-[13.5px] text-mute mt-1 leading-snug">{bk.neverDone ? 'Todavía no has hecho ninguna.' : `Hace ${bk.days} días de la última.`} Si borras los datos de Safari o pierdes el móvil, lo perderías todo.</p>
+            <div className="flex gap-2 mt-3"><Button size="sm" className="flex-1" onClick={() => void backupNow()}>Hacer copia</Button><Button size="sm" variant="ghost" onClick={() => updateSettings({ backupSnoozedUntil: snoozeUntil(Date.now()) })}>Más tarde</Button></div>
+          </div>
+        )}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <div className="rounded-[22px] p-5 bg-gradient-to-br from-[#16324a] to-s1 ring-1 ring-inset ring-glow/25">
             <Label className="!text-glow/80">Entrenamiento de hoy</Label>

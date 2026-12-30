@@ -250,7 +250,7 @@ export function applyBundle(bundle: ImportBundle, analysis: BundleAnalysis, opts
 export function parseBackup(text: string): { ok: true; data: BackupFile } | { ok: false; message: string } {
   let data: BackupFile
   try { data = JSON.parse(text) } catch { return { ok: false, message: 'El archivo no es un JSON válido.' } }
-  if (data?.app !== 'forma' || !Array.isArray(data.routines) || !Array.isArray(data.sessions)) return { ok: false, message: 'No parece una copia de seguridad de Forma.' }
+  if (data?.app !== 'forma' || !Array.isArray(data.routines) || !Array.isArray(data.sessions)) return { ok: false, message: 'No parece una copia de seguridad de YEMEL GYM.' }
   return { ok: true, data }
 }
 

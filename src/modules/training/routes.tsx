@@ -7,13 +7,10 @@ import { SubTabs } from '../../shared/components/SubTabs'
 import { useNav } from '../../nav'
 import { useStore } from '../../store'
 import { CombatRoot } from '../combat/routes'
-import { ProgramsPanel } from '../coach/screens/Programs'
 import { LibraryPanel } from '../gym/screens/Library'
 import { LoadsPanel } from '../gym/screens/Loads'
 import { RoutinesPanel } from '../gym/screens/Routines'
 import { Picker, Workout } from '../gym/screens/Train'
-import { WeekPanel } from './WeekPanel'
-import { HistoryPanel } from './HistoryPanel'
 
 const SUBS = [
   { key: 'today', label: 'Hoy' },
@@ -33,13 +30,10 @@ export function TrainingRoot() {
       <div className="flex-1 min-h-0 relative">
         <div className="absolute inset-0">
           {key === 'today' && <Picker />}
-          {key === 'programs' && <ProgramsPanel />}
-          {key === 'week' && <WeekPanel />}
           {key === 'routines' && <RoutinesPanel />}
           {key === 'library' && <LibraryPanel />}
           {key === 'loads' && <LoadsPanel />}
           {key === 'combat' && <CombatRoot embedded />}
-          {key === 'history' && <HistoryPanel />}
         </div>
       </div>
     </div>
