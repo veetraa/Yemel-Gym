@@ -23,6 +23,7 @@ export function PoliceProgram() {
 }
 
 export function PoliceBody() {
+  const { push } = useNav()
   const c = useCoach()
   const { police, marks } = c
   const s = summarize(marks, police)
@@ -105,6 +106,8 @@ export function PoliceBody() {
         <div className="text-[12.5px] text-dim mt-2">{police.startDate ? `Semana ${pp.week + 1}` : 'Pon tu fecha de inicio en Ajustes'}{toExam !== undefined ? ` · ${toExam} semanas al examen` : ''}</div>
         {police.phase < 5 && <Button size="sm" variant="secondary" className="mt-3" onClick={() => setConfirm(true)}>Pasar a la siguiente fase</Button>}
       </div>
+
+      <Row onClick={() => push({ name: 'routes.home' })}><Icon name="bolt" size={20} className="text-glow" /><span className="flex-1 font-semibold py-1">Rutas de carrera en Melilla</span><Icon name="chev" size={16} className="text-dim" /></Row>
 
       {/* Más (todo plegado) */}
       <div className="mt-5 border-t border-line">

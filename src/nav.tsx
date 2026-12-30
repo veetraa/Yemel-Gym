@@ -34,6 +34,8 @@ export type Screen =
   | { name: 'more.philosophy' }
   | { name: 'coach.police' }
   | { name: 'coach.hybrid' }
+  // RUTAS
+  | { name: 'routes.home' }
 
 interface Nav {
   tab: Tab

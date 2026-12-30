@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Ambient } from './shared/components/Ambient'
 import { Icon } from './shared/components/Icon'
 import { Welcome } from './shared/screens/Welcome'
@@ -19,6 +19,8 @@ import { ProfileScreen } from './modules/profile/screens/Profile'
 import { ImportScreen } from './shared/screens/ImportScreen'
 import { WeekOverview } from './shared/screens/WeekOverview'
 import { MobilityScreen } from './shared/screens/Mobility'
+
+const RoutesScreen = lazy(() => import('./modules/routes/screens/RoutesScreen').then((m) => ({ default: m.RoutesScreen })))
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Inicio', icon: 'home' },
@@ -40,6 +42,7 @@ function renderScreen(s: Screen, pop: () => void) {
     case 'more.philosophy': return <PhilosophyRoot onBack={pop} />
     case 'coach.police': return <PoliceProgram />
     case 'coach.hybrid': return <HybridProgram />
+    case 'routes.home': return <Suspense fallback={<div className="h-full" />}><RoutesScreen /></Suspense>
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />
   }
   return null
