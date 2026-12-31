@@ -1,0 +1,51 @@
+# Actualiza cada mes el grafo de calles de Melilla desde la API de OpenStreetMap y abre un PR para REVISARLO.
+# No se publica nada solo: hay que mirar el mapa de exclusiones y las estadísticas antes de fusionar.
+name: Actualizar mapa de rutas
+on:
+  schedule:
+    - cron: '17 5 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Reconstruir el grafo (descarga nueva de OSM)
+        run: |
+          rm -rf src/modules/routes/graph/.cache
+          node src/modules/routes/graph/cli.mjs
+      - name: Tests
+        run: npx vitest run
+      - name: Resumen de cambios
+        id: sum
+        run: |
+          {
+            echo 'body<<EOF'
+            echo 'Actualización automática del grafo de Melilla (OpenStreetMap, ODbL).'
+            echo
+            echo '**Revisa antes de fusionar:** `src/modules/routes/graph/report/exclusions.svg` (mapa de zonas excluidas) y `report/stats.json`.'
+            echo 'Comprueba que no han aparecido calles dentro de recintos militares, aeropuerto, puerto o junto a la frontera, y que la longitud total no ha cambiado de forma brusca.'
+            echo
+            node -e "const s=require('./src/modules/routes/graph/report/stats.json');console.log('- Longitud: '+s.components.kept.km.toFixed(1)+' km');console.log('- Nodos/aristas: '+s.counts.nodes+' / '+s.counts.edges);console.log('- Fragmentos aislados: '+s.components.isolated.length)"
+            echo
+            echo 'Las rutas guardadas por los usuarios se guardan con coordenadas, así que no dependen de este grafo.'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+      - name: Abrir PR si hay cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/data/melilla src/modules/routes/graph/data src/modules/routes/graph/report; then echo 'Sin cambios'; exit 0; fi
+          BR="auto/mapa-$(date +%Y-%m)"
+          git config user.name 'github-actions'; git config user.email 'github-actions@users.noreply.github.com'
+          git checkout -b "$BR"
+          git add public/data/melilla src/modules/routes/graph/data src/modules/routes/graph/report
+          git commit -m "Actualizar grafo de Melilla desde OpenStreetMap ($(date +%Y-%m))"
+          git push -f origin "$BR"
+          gh pr create --title "Actualizar mapa de rutas ($(date +%Y-%m))" --body "${{ steps.sum.outputs.body }}" --base main --head "$BR" || true

@@ -24,6 +24,8 @@ export interface Settings {
   lastBackupAt?: number
   /** No recordar la copia hasta esta fecha */
   backupSnoozedUntil?: number
+  /** El usuario ocultó la tarjeta «Siguientes pasos» de Inicio */
+  stepsHidden?: boolean
 }
 
 export type Experience = 'beginner' | 'intermediate' | 'advanced'

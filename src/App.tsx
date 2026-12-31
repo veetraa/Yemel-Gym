@@ -42,7 +42,7 @@ function renderScreen(s: Screen, pop: () => void) {
     case 'more.philosophy': return <PhilosophyRoot onBack={pop} />
     case 'coach.police': return <PoliceProgram />
     case 'routes.home': return <Suspense fallback={<div className="h-full" />}><RoutesScreen /></Suspense>
-    case 'routes.run': return <Suspense fallback={<div className="h-full" />}><RunScreen routeId={s.routeId} mode={s.mode} /></Suspense>
+    case 'routes.run': return <Suspense fallback={<div className="h-full" />}><RunScreen routeId={s.routeId} mode={s.mode} sport={s.sport} /></Suspense>
     case 'profile.hybridImport': return <ImportScreen scope="hybrid" />
   }
   return null
