@@ -21,7 +21,7 @@ const HIGHLIGHT: Record<string, ('torsoTop' | 'torsoLow' | 'upperArm' | 'forearm
 const TIMES = [0, 0.42, 0.5, 0.92, 1]
 const BODY = '#e8e8ec'
 const FAR = 'rgba(255,255,255,.28)'
-const ACCENT = '#9fd0ff'
+const ACCENT = '#ff8a3d'
 
 
 interface Ctx { A: Pose; B: Pose; animated: boolean; tr: object }

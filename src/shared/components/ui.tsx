@@ -8,7 +8,7 @@ export function Button({
   variant = 'primary', size = 'lg', className = '', children, onClick, ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' | 'lg' }) {
   const v = {
-    primary: 'bg-accent text-black font-semibold active:scale-[0.98] active:bg-white/85',
+    primary: 'bg-accent text-[#0a0e13] font-semibold active:scale-[0.98] active:brightness-90',
     secondary: 'bg-s2 text-white font-semibold ring-1 ring-inset ring-white/10 active:bg-s3 active:scale-[0.98]',
     ghost: 'bg-transparent text-mute font-semibold active:text-white',
     danger: 'bg-danger/15 text-danger font-semibold ring-1 ring-inset ring-danger/25 active:bg-danger/25',
@@ -112,7 +112,7 @@ export function Ring({ value, size = 64, stroke = 6, children }: { value: number
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.09)" strokeWidth={stroke} fill="none" />
-        <motion.circle cx={size / 2} cy={size / 2} r={r} stroke="#4cc3ff" strokeWidth={stroke} fill="none" strokeLinecap="round"
+        <motion.circle cx={size / 2} cy={size / 2} r={r} stroke="#ff6a1f" strokeWidth={stroke} fill="none" strokeLinecap="round"
           strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(1, Math.max(0, value))) }} transition={{ duration: 0.9, ease: 'easeOut' }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
