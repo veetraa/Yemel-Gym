@@ -12,7 +12,7 @@ import type { Pose, Pt, Template } from '../data/poses'
 
 const S = 0.0105 // unidades 2D → metros aprox.
 const BODY = 0xe8e8ec
-const ACCENT = 0x9fd0ff
+const ACCENT = 0xff8a3d
 const HALF_SH = 0.2 // media anchura de hombros
 const HALF_HIP = 0.09
 
@@ -66,7 +66,7 @@ export function createViewer(host: HTMLElement, key: string, tpl: Template, prim
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x20242c, 1.15))
   const key1 = new THREE.DirectionalLight(0xffffff, 1.6); key1.position.set(2, 3, 3); scene.add(key1)
-  const rim = new THREE.DirectionalLight(0x9fd0ff, 0.9); rim.position.set(-3, 2, -2); scene.add(rim)
+  const rim = new THREE.DirectionalLight(0xff8a3d, 0.9); rim.position.set(-3, 2, -2); scene.add(rim)
 
   const A = joints(tpl.A), B = joints(tpl.B)
   const all = [...Object.values(A), ...Object.values(B), ...(tpl.scene ?? []).flatMap((sh) => (sh.t === 'rect' ? [[sh.x, sh.y], [sh.x + sh.w, sh.y + sh.h]] as Pt[] : [sh.a, sh.b]))]

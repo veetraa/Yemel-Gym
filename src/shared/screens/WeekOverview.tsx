@@ -13,7 +13,7 @@ import { useStore } from '../../store'
 import type { SlotType } from '../../types'
 
 const TONE: Record<SlotType, string> = { gym: 'bg-white text-black', combat: 'bg-accent text-black', recovery: 'bg-s3 text-white', rest: 'bg-s1 text-dim border border-line' }
-const LEVEL = { error: 'text-danger', warning: 'text-[#ffb340]', info: 'text-mute' } as const
+const LEVEL = { error: 'text-danger', warning: 'text-[#f5c451]', info: 'text-mute' } as const
 
 export function WeekOverview({ embedded = false }: { embedded?: boolean }) {
   const { plan, profile, planRoutine, setRestDays, resetWeek, showToast } = useStore()
@@ -88,7 +88,7 @@ function Count({ label, n, target, min }: { label: string; n: number; target?: n
   const ok = target === undefined || (min ? n >= target : n === target)
   return (
     <div className="bg-s1 rounded-2xl px-3.5 py-3">
-      <div className={`num text-[24px] font-bold leading-none ${ok ? '' : 'text-[#ffb340]'}`}>{n}{target !== undefined && <span className="text-mute text-base">/{target}{min ? '+' : ''}</span>}</div>
+      <div className={`num text-[24px] font-bold leading-none ${ok ? '' : 'text-[#f5c451]'}`}>{n}{target !== undefined && <span className="text-mute text-base">/{target}{min ? '+' : ''}</span>}</div>
       <Label className="mt-1.5 !text-[10px]">{label}</Label>
     </div>
   )

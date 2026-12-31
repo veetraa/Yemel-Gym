@@ -32,7 +32,7 @@ export function Welcome() {
             if (r.ok) updateSettings({ welcomed: true })
           }} />
           <button onClick={() => file.current?.click()} className="h-14 rounded-full bg-s2 ring-1 ring-inset ring-white/10 text-[16px] font-medium active:bg-s3">Importar copia</button>
-          <button onClick={start} className="h-14 rounded-full bg-white text-black text-[16px] font-semibold active:scale-[0.985]">Empezar</button>
+          <button onClick={start} className="h-14 rounded-full bg-accent text-[#0a0e13] text-[16px] font-semibold active:scale-[0.985]">Empezar</button>
         </div>
       </div>
     </motion.div>

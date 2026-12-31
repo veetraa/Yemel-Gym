@@ -3,11 +3,11 @@ import type { Tab } from '../../nav'
 /** Fondo: negro profundo con un halo de color muy suave arriba, distinto por sección. Todo CSS, sin imágenes. */
 type Key = Tab | 'welcome'
 const TINT: Record<Key, string> = {
-  home: 'rgba(76,195,255,.20)',
-  gym: 'rgba(76,150,255,.20)',
-  police: 'rgba(76,150,255,.18)',
-  profile: 'rgba(180,200,230,.12)',
-  welcome: 'rgba(76,195,255,.26)',
+  home: 'rgba(255,106,31,.16)',
+  gym: 'rgba(255,106,31,.14)',
+  police: 'rgba(255,106,31,.14)',
+  profile: 'rgba(91,184,255,.10)',
+  welcome: 'rgba(255,106,31,.22)',
 }
 
 export function Ambient({ tab, photo }: { tab: Key; photo?: string; strong?: boolean }) {
