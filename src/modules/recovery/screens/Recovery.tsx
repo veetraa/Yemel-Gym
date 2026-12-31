@@ -15,7 +15,7 @@ import type { Substance } from '../../coach/types'
 import { TextArea } from './TextArea'
 
 const SUBS = [{ key: 'today', label: 'Hoy' }, { key: 'habits', label: 'Hábitos' }, { key: 'health', label: 'Salud' }]
-const TONE = { stop: 'bg-danger/15 ring-danger/40', recover: 'bg-[#f5c451]/10 ring-[#f5c451]/40', moderate: 'bg-[#f5c451]/10 ring-[#f5c451]/30', normal: 'bg-glow/10 ring-glow/30', light: 'bg-glow/10 ring-glow/30', unknown: 'bg-s1 ring-white/10' } as const
+const TONE = { stop: 'bg-danger/15 ring-danger/40', recover: 'bg-warn/10 ring-warn/40', moderate: 'bg-warn/10 ring-warn/30', normal: 'bg-glow/10 ring-glow/30', light: 'bg-glow/10 ring-glow/30', unknown: 'bg-s1 ring-white/10' } as const
 
 export function RecoveryScreen({ onBack }: { onBack?: () => void }) {
   const { sub, setSub } = useNav()
@@ -134,7 +134,7 @@ function HealthPanel() {
         <Label>Cómo distinguirlo</Label>
         <ul className="mt-3 space-y-3 text-[15px] leading-snug">
           <li><b>Normal:</b> <span className="text-mute">cansancio y agujetas que mejoran en 2-3 días.</span></li>
-          <li><b className="text-[#f5c451]">Demasiada fatiga:</b> <span className="text-mute">mal sueño varios días, sin energía. Baja el volumen.</span></li>
+          <li><b className="text-warn">Demasiada fatiga:</b> <span className="text-mute">mal sueño varios días, sin energía. Baja el volumen.</span></li>
           <li><b className="text-danger">Alarma:</b> <span className="text-mute">dolor de pecho, mareo, falta de aire, piel amarilla. No entrenes y ve al médico (112 si es grave).</span></li>
         </ul>
       </div>

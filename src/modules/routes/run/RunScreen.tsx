@@ -108,7 +108,7 @@ export function RunScreen({ routeId, mode: initial, sport = 'Correr' }: { routeI
                   <div className="bg-s1 rounded-2xl p-4"><Label>Ritmo</Label><div className="num display text-[34px] mt-1">{formatPace(s?.recentPaceSecKm ?? s?.paceSecKm)}<span className="text-[15px] text-mute"> /km</span></div></div>
                 </div>
                 {mode === '1000' && <div className="mt-3 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-glow" style={{ width: `${Math.min(100, dist / 10)}%` }} /></div>}
-                {mode === 'route' && off !== undefined && off > 40 && <div className="mt-3 bg-[#f5c451]/15 text-[#f5c451] rounded-2xl p-3 text-[14px] font-semibold">Te has alejado {Math.round(off)} m de la ruta.</div>}
+                {mode === 'route' && off !== undefined && off > 40 && <div className="mt-3 bg-warn/15 text-warn rounded-2xl p-3 text-[14px] font-semibold">Te has alejado {Math.round(off)} m de la ruta.</div>}
                 {(s?.lastAccM ?? 0) > 25 && <div className="mt-3 text-[13px] text-dim">Señal débil ({Math.round(s!.lastAccM!)} m): algunas lecturas se ignoran.</div>}
               </>
             )}
