@@ -35,7 +35,7 @@ export type Screen =
   | { name: 'coach.police' }
   // RUTAS
   | { name: 'routes.home' }
-  | { name: 'routes.run'; routeId?: string; mode?: 'free' | '1000' }
+  | { name: 'routes.run'; routeId?: string; mode?: 'free' | '1000'; sport?: 'Correr' | 'Andar' | 'Bici' }
 
 interface Nav {
   tab: Tab

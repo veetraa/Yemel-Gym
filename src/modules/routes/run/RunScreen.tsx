@@ -11,7 +11,7 @@ import { createTracker, formatClock, formatPace, type TrackState } from './track
 type Mode = 'free' | '1000' | 'route'
 type Phase = 'ready' | 'searching' | 'running' | 'done'
 
-export function RunScreen({ routeId, mode: initial }: { routeId?: string; mode?: 'free' | '1000' }) {
+export function RunScreen({ routeId, mode: initial, sport = 'Correr' }: { routeId?: string; mode?: 'free' | '1000'; sport?: 'Correr' | 'Andar' | 'Bici' }) {
   const { pop } = useNav()
   const { addActivity, showToast } = useStore()
   const coach = useCoach()
@@ -45,7 +45,7 @@ export function RunScreen({ routeId, mode: initial }: { routeId?: string; mode?:
   const start = () => {
     if (!navigator.geolocation) { setErr('Este navegador no da ubicación.'); return }
     setErr(''); setSaved(false)
-    tracker.current = createTracker({ stopAtM: mode === '1000' ? 1000 : undefined, route: mode === 'route' ? route?.coords : undefined })
+    tracker.current = createTracker({ maxSpeed: sport === 'Bici' ? 20 : 12, stopAtM: mode === '1000' ? 1000 : undefined, route: mode === 'route' ? route?.coords : undefined })
     setS(tracker.current.state()); setPhase('searching'); t0.current = 0
     if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((l) => { lock.current = l }).catch(() => {})
     watch.current = navigator.geolocation.watchPosition(
@@ -66,18 +66,18 @@ export function RunScreen({ routeId, mode: initial }: { routeId?: string; mode?:
   const off = s?.offRouteM
   const save = () => {
     if (!s || dist < 50) return
-    addActivity({ ts: Date.now(), sport: 'Correr', minutes: Math.max(1, Math.round(s.movingMs / 60000)), rpe, kind: 'other', distanceKm: Math.round(dist / 10) / 100, note: `Carrera con GPS${mode === '1000' ? ' (1.000 m)' : route ? ` · ${route.name}` : ''}` })
+    addActivity({ ts: Date.now(), sport, minutes: Math.max(1, Math.round(s.movingMs / 60000)), rpe, kind: 'other', distanceKm: Math.round(dist / 10) / 100, note: `${sport === 'Correr' ? 'Carrera' : sport} con GPS${mode === '1000' ? ' (1.000 m)' : route ? ` · ${route.name}` : ''}` })
     setSaved(true); showToast('Entreno guardado')
   }
   const saveMark = () => { coach.addMark({ test: 'run1000', value: movingS, approx: true, note: 'Medida con GPS (aproximada)' }); showToast('Marca guardada como aproximada') }
 
   return (
     <div className="h-full flex flex-col">
-      <Header title="Correr con GPS" onBack={() => { stopWatch(); pop() }} />
+      <Header title={sport === 'Correr' ? 'Correr con GPS' : `${sport} con GPS`} onBack={() => { stopWatch(); pop() }} />
       <div className="scroll flex-1 px-6 pb-10">
         {phase === 'ready' && (
           <>
-            <Seg value={mode} onChange={setMode} options={[{ v: 'free', l: 'Libre' }, { v: '1000', l: '1.000 m' }, ...(route ? [{ v: 'route' as Mode, l: 'Ruta' }] : [])]} />
+            <Seg value={mode} onChange={setMode} options={[{ v: 'free', l: 'Libre' }, ...(sport === 'Correr' ? [{ v: '1000' as Mode, l: '1.000 m' }] : []), ...(route ? [{ v: 'route' as Mode, l: 'Ruta' }] : [])]} />
             <p className="text-[14px] text-mute mt-3 leading-snug">{mode === '1000' ? 'Para solo al llegar a 1.000 m y te da el tiempo. Corre en un tramo recto y despejado.' : mode === 'route' && route ? `Sigues «${route.name}». Te aviso si te alejas más de 40 m.` : 'Mide distancia, tiempo y ritmo por kilómetro.'}</p>
             <div className="mt-4 bg-s1 rounded-2xl p-4 text-[13px] text-mute leading-snug space-y-1.5">
               <div>• La ubicación se usa <b>solo mientras corres</b> con esta pantalla abierta y se apaga al terminar.</div>
@@ -119,7 +119,7 @@ export function RunScreen({ routeId, mode: initial }: { routeId?: string; mode?:
         {phase === 'done' && s && (
           <>
             <div className="mt-4 text-center">
-              <Label>{mode === '1000' && s.finished ? 'Tus 1.000 m' : 'Carrera terminada'}</Label>
+              <Label>{mode === '1000' && s.finished ? 'Tus 1.000 m' : `${sport === 'Correr' ? 'Carrera' : sport} terminad${sport === 'Bici' ? 'a' : 'o'}`}</Label>
               <div className="num display text-[64px] leading-none mt-1">{formatClock(s.movingMs)}</div>
               <div className="text-[15px] text-mute mt-2">{(dist / 1000).toFixed(2).replace('.', ',')} km · {formatPace(s.paceSecKm)} /km</div>
             </div>

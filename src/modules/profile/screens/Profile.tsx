@@ -10,6 +10,7 @@ import { useStore } from '../../../store'
 import type { Settings } from '../../../types'
 import { HealthSheet } from '../../../shared/components/HealthSheet'
 import { PersonalSection } from './sections/PersonalSection'
+import { ProfileStats } from './sections/ProfileStats'
 
 export function ProfileScreen() {
   const store = useStore()
@@ -54,7 +55,7 @@ export function ProfileScreen() {
           </div>
         </div>
 
-
+        <ProfileStats />
 
         {/* Secciones */}
         <div className="mt-5 border-t border-line/70">

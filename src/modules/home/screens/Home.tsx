@@ -18,6 +18,7 @@ import { quoteOfDay } from '../../philosophy/services/philosophyService'
 import { useNav } from '../../../nav'
 import { useStore } from '../../../store'
 import { useCoach } from '../../coach/store'
+import { NextSteps, QuickStart } from '../components/HomeExtras'
 import { backupReminder, snoozeUntil } from '../../../shared/services/backupReminder'
 import { summarize } from '../../coach/services/policeService'
 import { formatMark } from '../../coach/data/police'
@@ -91,7 +92,7 @@ export function HomeScreen() {
           </div>
         )}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="rounded-[22px] p-5 bg-gradient-to-br from-[#16324a] to-s1 ring-1 ring-inset ring-glow/25">
+          <div className="rounded-[22px] p-5 bg-gradient-to-br from-[#3a1d10] to-s1 ring-1 ring-inset ring-glow/25">
             <Label className="!text-glow/80">Entrenamiento de hoy</Label>
             {active ? (
               <><div className="display-b text-[32px] mt-2">{active.dayName}</div><div className="text-[13.5px] text-glow mt-1 font-semibold">Sesión en curso</div>
@@ -111,6 +112,9 @@ export function HomeScreen() {
             {lastGym && <div className="text-[12px] text-dim mt-3">Último: {lastGym.dayName} · {ago(lastGym.endedAt)}</div>}
           </div>
         </motion.div>
+
+        <QuickStart />
+        <NextSteps />
 
         {pending && (
           <div className="bg-s1 rounded-2xl p-4">

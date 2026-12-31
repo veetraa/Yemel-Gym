@@ -15,6 +15,7 @@ import { Picker, Workout } from '../gym/screens/Train'
 const SUBS = [
   { key: 'today', label: 'Hoy' },
   { key: 'routines', label: 'Rutinas' },
+  { key: 'library', label: 'Ejercicios' },
   { key: 'combat', label: 'Combate' },
 ]
 
