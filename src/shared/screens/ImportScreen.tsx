@@ -25,7 +25,7 @@ import type { CombatSport, Routine } from '../../types'
 type Mode = 'json' | 'text' | 'file'
 const LEVEL = {
   error: { c: 'text-danger', bg: 'bg-danger/10', t: 'Error' },
-  warning: { c: 'text-[#f5c451]', bg: 'bg-[#f5c451]/10', t: 'Aviso' },
+  warning: { c: 'text-warn', bg: 'bg-warn/10', t: 'Aviso' },
   info: { c: 'text-mute', bg: 'bg-s2', t: 'Info' },
 } as const
 const ORDER = ['error', 'warning', 'info']

@@ -114,7 +114,7 @@ export function RoutesScreen() {
                 <div className="text-[13px] text-mute mt-0.5">{x.stats.turns} giros · {x.stats.repeatedPct > 5 && x.shape === 'loop' ? `${Math.round(x.stats.repeatedPct)} % repetido · ` : ''}{x.stats.pavedPct} % pavimento conocido · {x.stats.litPct} % iluminado conocido{x.stats.servicePct > 0 ? ` · ${x.stats.servicePct} % servicio` : ''}</div>
               </button>
             ))}
-            <div className="text-[12.5px] text-[#f5c451] leading-snug">Sin validar sobre el terreno. Estar en OpenStreetMap no significa que sea seguro: recórrela primero andando y respeta señales, tráfico y recintos cerrados.</div>
+            <div className="text-[12.5px] text-warn leading-snug">Sin validar sobre el terreno. Estar en OpenStreetMap no significa que sea seguro: recórrela primero andando y respeta señales, tráfico y recintos cerrados.</div>
             <Button variant="secondary" className="w-full" onClick={saveCurrent}>Guardar esta ruta</Button>
           </div>
         )}

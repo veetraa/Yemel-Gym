@@ -37,7 +37,7 @@ export function CombatOverview() {
           </>
         ) : <div className="mt-2 text-[22px] font-bold">Sin sesiones planificadas</div>}
         <Button className="w-full mt-5 tracking-[0.06em]" onClick={() => setLog(true)}><Icon name="plus" size={20} stroke={2.4} /> REGISTRAR SESIÓN</Button>
-        {recovery.length > 0 && <p className="mt-4 text-[13px] text-[#f5c451] leading-snug flex gap-2"><Icon name="info" size={16} className="shrink-0 mt-0.5" />Recuperación baja: modera la intensidad hoy.</p>}
+        {recovery.length > 0 && <p className="mt-4 text-[13px] text-warn leading-snug flex gap-2"><Icon name="info" size={16} className="shrink-0 mt-0.5" />Recuperación baja: modera la intensidad hoy.</p>}
       </div>
 
       <div className="px-6 mt-9">
