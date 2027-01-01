@@ -34,7 +34,7 @@ const TODAY_LABEL: Record<SlotType, string> = { gym: 'Gimnasio', combat: 'Combat
 export function HomeScreen() {
   const { profile, sessions, activities, wellness, plan, ctx, active, planRoutine, startWorkout, setGymDays, showToast, saveWellness, settings, updateSettings, backupNow } = useStore()
   const coach = useCoach()
-  const { go } = useNav()
+  const { go, push } = useNav()
   const [checkin, setCheckin] = useState(false)
   const [timer, setTimer] = useState(false)
   const water = coach.habits.find((h) => h.id === dateKey())?.waterMl ?? 0
@@ -135,11 +135,11 @@ export function HomeScreen() {
             <Label className="!text-[10px]">Cronómetro</Label>
             <StopwatchWidget />
           </button>
-          <div className="bg-s1 rounded-3xl p-4">
+          <button onClick={() => push({ name: 'shared.week' })} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
             <Label className="!text-[10px]">Semana</Label>
             <div className="display-b text-[26px] mt-3">{doneWeek}/{plannedWeek}</div>
             <div className="text-[12px] text-mute mt-1">sesiones hechas (automático)</div>
-          </div>
+          </button>
           {!hasToday && yesterday ? (
             <button onClick={() => { saveWellness({ ...yesterday, id: dateKey(), symptoms: undefined }); showToast('Guardado igual que ayer') }} className="text-left bg-s1 rounded-3xl p-4 active:bg-s2">
               <Label className="!text-[10px]">Check-in</Label>
