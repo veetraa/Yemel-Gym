@@ -1,21 +1,21 @@
 {
- "extractedAt": "2026-12-23",
+ "extractedAt": "2027-01-01",
  "options": {
   "borderMarginM": 100,
   "polygonBufferM": 5,
   "airportLineBufferM": 30
  },
  "size": {
-  "graphJsonKB": 385.5,
+  "graphJsonKB": 385.3,
   "graphGzipKB": 105
  },
  "m": {
-  "totalHighway": 479516.3697963285,
+  "totalHighway": 479516.3697963281,
   "outside": 104566.27027356713,
   "notRunnableType": 2814.7997520144295,
   "area": 6116.199396978668,
   "access": 31504.79625372833,
-  "footNo": 2478.0675919423197,
+  "footNo": 2478.067591942318,
   "parkingOrDriveway": 8649.750050670704,
   "military": 11291.870677599005,
   "airport": 859.4440669123487,
@@ -24,7 +24,7 @@
   "disconnected": 12519.12824162235
  },
  "byClassAfterTags": {
-  "street": 153120.62369012533,
+  "street": 153120.6236901254,
   "main": 28137.153122737287,
   "service": 63310.884428206045,
   "pedestrian": 63528.986134248305,
@@ -39,13 +39,13 @@
  },
  "bySurfaceFinal": {
   "paved": 171548.8691088387,
-  "unknown": 96763.0022026811,
+  "unknown": 96763.00220268113,
   "unpaved": 8432.856978299515
  },
  "byLitFinal": {
   "yes": 146244.0157580782,
   "no": 3368.1760092845348,
-  "unknown": 127132.53652245589
+  "unknown": 127132.53652245592
  },
  "borderSensitivity": [
   {
@@ -87,8 +87,8 @@
  },
  "components": {
   "kept": {
-   "km": 276.74472828981874,
-   "edges": 6858
+   "km": 276.7447282898188,
+   "edges": 6855
   },
   "isolated": [
    {
@@ -645,9 +645,9 @@
   }
  ],
  "counts": {
-  "nodes": 4833,
-  "edges": 6858,
-  "ways": 3132
+  "nodes": 4830,
+  "edges": 6855,
+  "ways": 3142
  },
  "serviceKm": 43.12448367053533,
  "missingSegments": 0,
